@@ -235,11 +235,15 @@ function makeCertificate(){
   g.fillStyle='#1d3b5c'; g.font='bold 46px Cairo, sans-serif'; g.fillText(nm,500,250);
   g.font='bold 32px Cairo, sans-serif'; g.fillStyle='#5b7ea6';
   g.fillText('لوّن رسمة حلوة في تطبيق ألواني',500,320);
-  var stars=Math.min(3,Math.max(1,st?1:1));
+  var earned=parseInt(el('saveModal').dataset.stars||'0',10)||0;
+  var row=''; for(var i=0;i<earned;i++)row+='⭐ ';
+  if(!row)row='⭐';
   g.font='64px Cairo, sans-serif'; g.fillStyle='#ffb300';
-  g.fillText('⭐ ⭐ ⭐',500,430);
+  g.fillText(row.trim(),500,430);
   g.fillStyle='#1d3b5c'; g.font='bold 40px Cairo, sans-serif';
-  g.fillText('مجموع نجومك: '+st,500,520);
+  g.fillText('نجومك في الرسمة دي: '+earned,500,505);
+  g.fillStyle='#5b7ea6'; g.font='bold 32px Cairo, sans-serif';
+  g.fillText('مجموع نجومك كله: '+st,500,560);
   var d=new Date(),ds=d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate();
   g.fillStyle='#5b7ea6'; g.font='bold 28px Cairo, sans-serif'; g.fillText(ds,500,600);
   g.font='bold 24px Cairo, sans-serif'; g.fillText('ألواني — elsayed1334.github.io/talween',500,660);
