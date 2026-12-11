@@ -166,7 +166,15 @@ document.querySelectorAll('.tool').forEach(function(t){
 function kidName(){try{return localStorage.getItem('tw_name')||'';}catch(e){return '';}}
 function setKidName(v){try{localStorage.setItem('tw_name',v);}catch(e){}}
 function starsTotal(){try{return parseInt(localStorage.getItem('tw_stars')||'0',10)||0;}catch(e){return 0;}}
-function paintHeaderStars(){var b=el('statStars');if(b)b.textContent=starsTotal().toLocaleString('en-US');}
+function achievementsCount(){
+  var n=0;
+  try{ for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('tw_st_')===0){if((parseInt(localStorage.getItem(k)||'0',10)||0)>0)n++;}} }catch(e){}
+  return n;
+}
+function paintHeaderStars(){
+  var b=el('statStars'); if(b)b.textContent=starsTotal().toLocaleString('en-US');
+  var c=el('statAch'); if(c)c.textContent=achievementsCount().toLocaleString('en-US');
+}
 function coverage(){
   var img=ctx.getImageData(0,0,W,W),d=img.data,total=0,colored=0;
   for(var i=0;i<d.length;i+=16){
@@ -323,11 +331,7 @@ document.querySelectorAll('.cp').forEach(function(b){
     if(navigator.clipboard){ navigator.clipboard.writeText(b.dataset.v); b.textContent='تم ✓'; setTimeout(function(){b.textContent='نسخ'},1500); }
   };
 });
-try{
-  var vk='tw_visits', vn=parseInt(localStorage.getItem(vk)||'0',10)+1;
-  localStorage.setItem(vk,String(vn));
-  el('statVisits').textContent=vn.toLocaleString('en-US');
-}catch(e){}
+
 renderCats(); renderGrid(); renderPalette(); renderSizes(); paintHeaderStars(); renderBoard();
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){}); }
 })();
