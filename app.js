@@ -178,7 +178,7 @@ function coverage(){
   }
   return total?colored/total:0;
 }
-function starsFor(c){ if(c>=0.35)return 3; if(c>=0.2)return 2; if(c>=0.08)return 1; return 0; }
+function starsFor(c){ if(c>=0.10)return 3; if(c>=0.05)return 2; if(c>=0.02)return 1; return 0; }
 function renderStars(n){
   var row=el('starRow');if(!row)return;
   var h='';
