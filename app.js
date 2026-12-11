@@ -108,7 +108,7 @@ function pos(e){
 }
 cv.addEventListener('pointerdown',function(e){
   if(!cur) return;
-  cv.setPointerCapture(e.pointerId);
+  try{ cv.setPointerCapture(e.pointerId); }catch(err){}
   var p=pos(e);
   if(tool==='fill'){ pushUndo(); floodFill(p[0],p[1],color); return; }
   pushUndo(); drawing=true; lastPt=p;
