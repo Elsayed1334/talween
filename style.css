@@ -63,3 +63,9 @@ main{max-width:720px;margin:0 auto;padding:12px}
 
 body.drawing{padding-bottom:14px}
 body.drawing .tabs{display:none}
+
+.cat{display:inline-flex;align-items:center;gap:6px}
+.cnt{background:rgba(255,255,255,.13);border-radius:9px;padding:1px 6px;font-size:11px;font-weight:800}
+.cat.active .cnt{background:rgba(0,0,0,.18)}
+.hint-line{grid-column:1/-1;text-align:center;color:var(--muted);padding:26px 10px;font-weight:700;font-size:14px}
+.sentinel{height:2px}

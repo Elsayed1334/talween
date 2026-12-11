@@ -2,36 +2,69 @@
 var W=720;
 var COLORS=['#e53935','#fb8c00','#fdd835','#43a047','#00acc1','#1e88e5','#8e24aa','#f06292','#6d4c41','#ffffff','#ffb300','#7cb342','#26c6da','#3949ab','#d81b60','#000000'];
 var SIZES=[14,26,44];
-var cat='animals', cur=null, color=COLORS[0], tool='fill', brush=26;
+var cat=CATS[0][0], cur=null, color=COLORS[0], tool='fill', brush=26;
+var PAGE=24, shown=0, items=null, io=null, loading={};
 var cv=document.getElementById('cv'), ctx=cv.getContext('2d',{willReadFrequently:true});
 var undoStack=[], drawing=false, lastPt=null;
 
 function el(i){return document.getElementById(i)}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-function svgFor(d){ return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><rect width="400" height="400" fill="#fff"/><g fill="none" stroke="#111" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">'+d.svg+'</g></svg>'; }
+function sw(){ return (cat==='detailed'||cat==='flowers')?4.4:6; }
+function svgFor(d){ return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><rect width="400" height="400" fill="#fff"/><g fill="none" stroke="#111" stroke-width="'+sw()+'" stroke-linecap="round" stroke-linejoin="round">'+d.svg+'</g></svg>'; }
 
-/* ---------- قائمة الرسومات ---------- */
+/* ---------- تحميل الأقسام عند الطلب ---------- */
+function loadCat(id, cb){
+  if(CATS_DATA[id]) return cb();
+  if(loading[id]) return;
+  loading[id]=true;
+  var s=document.createElement('script');
+  s.src='data/'+id+'.js';
+  s.onload=function(){ cb(); };
+  s.onerror=function(){ loading[id]=false; el('grid').innerHTML='<div class="hint-line">مش قادر أحمّل القسم. اتأكد من النت وجرّب تاني.</div>'; };
+  document.head.appendChild(s);
+}
 function renderCats(){
   var c=el('cats'); c.innerHTML='';
   CATS.forEach(function(k){
     var b=document.createElement('button');
     b.className='cat'+(k[0]===cat?' active':'');
-    b.textContent=k[2]+' '+k[1];
-    b.onclick=function(){ cat=k[0]; renderCats(); renderGrid(); };
+    b.innerHTML=esc(k[2]+' '+k[1])+'<span class="cnt">'+k[3]+'</span>';
+    b.onclick=function(){ if(cat===k[0]) return; cat=k[0]; renderCats(); renderGrid(); };
     c.appendChild(b);
   });
 }
+/* ---------- الشبكة بتحميل تدريجي ---------- */
 function renderGrid(){
-  var g=el('grid'); g.innerHTML='';
-  DRAWINGS.filter(function(d){return d.cat===cat}).forEach(function(d){
-    var b=document.createElement('button');
-    b.className='dcard';
-    b.innerHTML='<svg viewBox="0 0 400 400"><g fill="none" stroke="#111" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">'+d.svg+'</g></svg><div class="nm">'+esc(d.name)+'</div>';
-    b.onclick=function(){ openDrawing(d) };
-    g.appendChild(b);
+  var g=el('grid'); g.innerHTML=''; shown=0; items=null;
+  if(io){ io.disconnect(); io=null; }
+  var more=el('moreBtn'); if(more){ more.remove(); }
+  g.innerHTML='<div class="hint-line">بيحمّل الرسومات…</div>';
+  loadCat(cat,function(){
+    items=CATS_DATA[cat]||[];
+    g.innerHTML='';
+    if(!items.length){ g.innerHTML='<div class="hint-line">مفيش رسومات في القسم ده.</div>'; return; }
+    addMore();
+    if('IntersectionObserver' in window){
+      var sent=document.createElement('div'); sent.className='sentinel'; g.parentNode.insertBefore(sent,g.nextSibling);
+      io=new IntersectionObserver(function(es){ if(es[0].isIntersecting){ addMore(); } },{rootMargin:'400px'});
+      io.observe(sent);
+    }
   });
 }
-
+function addMore(){
+  if(!items||shown>=items.length) return;
+  var g=el('grid'), frag=document.createDocumentFragment();
+  var end=Math.min(shown+PAGE,items.length);
+  for(var i=shown;i<end;i++){
+    var d=items[i];
+    var b=document.createElement('button');
+    b.className='dcard';
+    b.innerHTML='<svg viewBox="0 0 400 400"><g fill="none" stroke="#111" stroke-width="'+sw()+'" stroke-linecap="round" stroke-linejoin="round">'+d.svg+'</g></svg><div class="nm">'+esc(d.name)+'</div>';
+    b.onclick=(function(dd){ return function(){ openDrawing(dd) }; })(d);
+    frag.appendChild(b);
+  }
+  g.appendChild(frag); shown=end;
+}
 /* ---------- شاشة الرسم ---------- */
 function show(v){
   document.querySelectorAll('.view').forEach(function(x){x.classList.remove('active')});
@@ -39,51 +72,32 @@ function show(v){
   document.body.classList.toggle('drawing', v==='draw');
   window.scrollTo({top:0,behavior:'smooth'});
 }
-function openDrawing(d){
-  cur=d; el('dname').textContent=d.name;
-  undoStack=[];
-  show('draw');
-  loadArt();
-}
+function openDrawing(d){ cur=d; el('dname').textContent=d.name; undoStack=[]; show('draw'); loadArt(); }
 function loadArt(){
   ctx.setTransform(1,0,0,1,0,0);
   ctx.fillStyle='#fff'; ctx.fillRect(0,0,W,W);
   var img=new Image();
-  img.onload=function(){
-    ctx.drawImage(img,0,0,W,W);
-    undoStack=[]; pushUndo();
-  };
+  img.onload=function(){ ctx.drawImage(img,0,0,W,W); undoStack=[]; pushUndo(); };
   img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svgFor(cur));
 }
-function pushUndo(){
-  try{ undoStack.push(ctx.getImageData(0,0,W,W)); if(undoStack.length>8) undoStack.shift(); }catch(e){}
-}
-function undo(){
-  if(undoStack.length<2) return;
-  undoStack.pop();
-  ctx.putImageData(undoStack[undoStack.length-1],0,0);
-}
+function pushUndo(){ try{ undoStack.push(ctx.getImageData(0,0,W,W)); if(undoStack.length>8) undoStack.shift(); }catch(e){} }
+function undo(){ if(undoStack.length<2) return; undoStack.pop(); ctx.putImageData(undoStack[undoStack.length-1],0,0); }
 function clearAll(){
   ctx.fillStyle='#fff'; ctx.fillRect(0,0,W,W);
   var img=new Image();
   img.onload=function(){ ctx.drawImage(img,0,0,W,W); pushUndo(); };
   img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svgFor(cur));
 }
-
 /* ---------- أدوات التلوين ---------- */
-function hexToRgb(h){
-  h=h.replace('#','');
-  return [parseInt(h.substr(0,2),16),parseInt(h.substr(2,2),16),parseInt(h.substr(4,2),16)];
-}
+function hexToRgb(h){ h=h.replace('#',''); return [parseInt(h.substr(0,2),16),parseInt(h.substr(2,2),16),parseInt(h.substr(4,2),16)]; }
 function floodFill(sx,sy,hex){
   var img=ctx.getImageData(0,0,W,W), d=img.data;
   sx=Math.round(sx); sy=Math.round(sy);
   if(sx<0||sy<0||sx>=W||sy>=W) return;
   var i0=(sy*W+sx)*4;
   var sr=d[i0],sg=d[i0+1],sb=d[i0+2];
-  if(sr<90&&sg<90&&sb<90) return;              // على الخط
-  var rgb=hexToRgb(hex);
-  var tol=52;
+  if(sr<90&&sg<90&&sb<90) return;
+  var rgb=hexToRgb(hex), tol=52;
   if(Math.abs(sr-rgb[0])<8&&Math.abs(sg-rgb[1])<8&&Math.abs(sb-rgb[2])<8) return;
   var stack=[[sx,sy]], guard=0, count=0, touchedEdge=false;
   var seen=new Uint8Array(W*W);
@@ -101,46 +115,32 @@ function floodFill(sx,sy,hex){
     if(x===0||y===0||x===W-1||y===W-1) touchedEdge=true;
     stack.push([x+1,y],[x-1,y],[x,y+1],[x,y-1]);
   }
-  if(touchedEdge&&count>W*W*0.25) return;   // الخلفية الخارجية: منلونهاش
+  if(touchedEdge&&count>W*W*0.25) return;
   ctx.putImageData(img,0,0);
 }
-function pos(e){
-  var r=cv.getBoundingClientRect();
-  var x=(e.clientX-r.left)*(W/r.width);
-  var y=(e.clientY-r.top)*(W/r.height);
-  return [x,y];
-}
+function pos(e){ var r=cv.getBoundingClientRect(); return [(e.clientX-r.left)*(W/r.width),(e.clientY-r.top)*(W/r.height)]; }
 cv.addEventListener('pointerdown',function(e){
   if(!cur) return;
   try{ cv.setPointerCapture(e.pointerId); }catch(err){}
   var p=pos(e);
   if(tool==='fill'){ pushUndo(); floodFill(p[0],p[1],color); return; }
-  pushUndo(); drawing=true; lastPt=p;
-  paint(p,p);
+  pushUndo(); drawing=true; lastPt=p; paint(p,p);
 });
-cv.addEventListener('pointermove',function(e){
-  if(!drawing) return;
-  var p=pos(e);
-  paint(lastPt,p);
-  lastPt=p;
-});
+cv.addEventListener('pointermove',function(e){ if(!drawing) return; var p=pos(e); paint(lastPt,p); lastPt=p; });
 cv.addEventListener('pointerup',function(){ drawing=false; lastPt=null; });
 cv.addEventListener('pointercancel',function(){ drawing=false; lastPt=null; });
 function paint(a,b){
   ctx.strokeStyle = tool==='erase' ? '#ffffff' : color;
-  ctx.lineWidth = brush;
-  ctx.lineCap='round'; ctx.lineJoin='round';
+  ctx.lineWidth = brush; ctx.lineCap='round'; ctx.lineJoin='round';
   ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke();
   ctx.beginPath(); ctx.arc(b[0],b[1],brush/2,0,Math.PI*2); ctx.fillStyle=ctx.strokeStyle; ctx.fill();
 }
-
-/* ---------- شريط الألوان والأدوات ---------- */
+/* ---------- الألوان والأدوات ---------- */
 function renderPalette(){
   var p=el('palette'); p.innerHTML='';
   COLORS.forEach(function(c){
     var b=document.createElement('button');
-    b.className='sw'+(c===color?' active':'');
-    b.style.background=c;
+    b.className='sw'+(c===color?' active':''); b.style.background=c;
     b.onclick=function(){ color=c; renderPalette(); };
     p.appendChild(b);
   });
@@ -162,7 +162,6 @@ document.querySelectorAll('.tool').forEach(function(t){
     t.classList.add('active');
   };
 });
-
 /* ---------- الحفظ ---------- */
 function saveImage(){
   var out=document.createElement('canvas');
@@ -182,8 +181,7 @@ function saveImage(){
   el('dlBtn').download='talween-'+(cur?cur.id:'art')+'.png';
   el('saveModal').classList.add('show');
 }
-
-/* ---------- التابات والعدّاد ---------- */
+/* ---------- تابات وعدّاد ---------- */
 document.querySelectorAll('.tab').forEach(function(t){
   t.onclick=function(){
     document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('active')});
@@ -211,7 +209,6 @@ try{
   localStorage.setItem(vk,String(vn));
   el('statVisits').textContent=vn.toLocaleString('en-US');
 }catch(e){}
-
 renderCats(); renderGrid(); renderPalette(); renderSizes();
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){}); }
 })();
