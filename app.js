@@ -200,11 +200,13 @@ function drawFooter(o,label){
   o.direction='rtl'; o.textAlign='right';
   var fs=38;
   if(nm){
-    o.font='bold 34px Cairo, sans-serif';
-    while(o.measureText(nm).width>o.canvas.width*0.55&&fs>18){fs-=2;o.font='bold '+fs+'px Cairo, sans-serif';}
+    var nfs=34;
+    o.font='bold '+nfs+'px Cairo, sans-serif';
+    while(o.measureText(nm).width>o.canvas.width*0.5&&nfs>18){nfs-=2;o.font='bold '+nfs+'px Cairo, sans-serif';}
+    var nameW=o.measureText(nm).width;
     o.fillText(nm, o.canvas.width-24, W+62);
-    o.font='bold 24px Cairo, sans-serif'; o.fillStyle='#8a6a00';
-    o.fillText(label||'ألواني', o.canvas.width-24-o.measureText(nm).width-16, W+60);
+    o.font='bold 24px Cairo, sans-serif'; o.fillStyle='#6b4e00';
+    o.fillText(label||'ألواني', o.canvas.width-24-nameW-22, W+60);
   }else{
     o.font='bold 38px Cairo, sans-serif';
     o.fillText(label||'ألواني', o.canvas.width-24, W+60);
