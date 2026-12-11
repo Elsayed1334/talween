@@ -84,7 +84,7 @@ function floodFill(sx,sy,hex){
   var rgb=hexToRgb(hex);
   var tol=52;
   if(Math.abs(sr-rgb[0])<8&&Math.abs(sg-rgb[1])<8&&Math.abs(sb-rgb[2])<8) return;
-  var stack=[[sx,sy]], guard=0;
+  var stack=[[sx,sy]], guard=0, count=0, touchedEdge=false;
   var seen=new Uint8Array(W*W);
   while(stack.length&&guard<3000000){
     guard++;
@@ -96,8 +96,11 @@ function floodFill(sx,sy,hex){
     var i=idx*4;
     if(Math.abs(d[i]-sr)>tol||Math.abs(d[i+1]-sg)>tol||Math.abs(d[i+2]-sb)>tol) continue;
     d[i]=rgb[0]; d[i+1]=rgb[1]; d[i+2]=rgb[2]; d[i+3]=255;
+    count++;
+    if(x===0||y===0||x===W-1||y===W-1) touchedEdge=true;
     stack.push([x+1,y],[x-1,y],[x,y+1],[x,y-1]);
   }
+  if(touchedEdge&&count>W*W*0.25) return;   // الخلفية الخارجية: منلونهاش
   ctx.putImageData(img,0,0);
 }
 function pos(e){
