@@ -194,13 +194,25 @@ function renderStars(n){
   row.innerHTML=h;
 }
 function drawFooter(o,label){
+  var nm=(kidName()||'').trim();
   o.fillStyle='#ffd54a'; o.fillRect(0,W,o.canvas.width,96);
   o.fillStyle='#1d3b5c';
-  o.font='bold 38px Cairo, sans-serif'; o.direction='rtl'; o.textAlign='right';
-  o.fillText(label||'ألواني', o.canvas.width-24, W+60);
-  o.textAlign='left'; o.font='bold 24px Cairo, sans-serif';
+  o.direction='rtl'; o.textAlign='right';
+  var fs=38;
+  if(nm){
+    o.font='bold 34px Cairo, sans-serif';
+    while(o.measureText(nm).width>o.canvas.width*0.55&&fs>18){fs-=2;o.font='bold '+fs+'px Cairo, sans-serif';}
+    o.fillText(nm, o.canvas.width-24, W+62);
+    o.font='bold 24px Cairo, sans-serif'; o.fillStyle='#8a6a00';
+    o.fillText(label||'ألواني', o.canvas.width-24-o.measureText(nm).width-16, W+60);
+  }else{
+    o.font='bold 38px Cairo, sans-serif';
+    o.fillText(label||'ألواني', o.canvas.width-24, W+60);
+  }
+  o.textAlign='left'; o.font='bold 22px Cairo, sans-serif'; o.fillStyle='#1d3b5c';
   o.fillText('elsayed1334.github.io/talween', 24, W+58);
 }
+var modalMode='art';
 function saveImage(){
   var out=document.createElement('canvas');
   out.width=W; out.height=W+96;
@@ -221,12 +233,24 @@ function saveImage(){
   paintHeaderStars();
   renderStars(st);
   el('kidName').value=kidName();
+  modalMode='art';
   var url=out.toDataURL('image/png');
   el('savedImg').src=url;
   el('dlBtn').href=url;
   el('dlBtn').download='alwani-'+(cur?cur.id:'art')+'.png';
   el('saveModal').classList.add('show');
   el('saveModal').dataset.stars=String(st);
+}
+function refreshArtImage(){
+  var out=document.createElement('canvas');
+  out.width=W; out.height=W+96;
+  var o=out.getContext('2d');
+  o.fillStyle='#fff'; o.fillRect(0,0,out.width,out.height);
+  o.drawImage(cv,0,0);
+  drawFooter(o,'ألواني');
+  var url=out.toDataURL('image/png');
+  el('savedImg').src=url; el('dlBtn').href=url;
+  el('dlBtn').download='alwani-'+(cur?cur.id:'art')+'.png';
 }
 function makeCertificate(){
   var nm=(el('kidName').value||kidName()||'بطل الألوان').trim();
@@ -240,7 +264,10 @@ function makeCertificate(){
   g.strokeStyle='#5ec2ff'; g.lineWidth=6; g.strokeRect(48,48,904,624);
   g.direction='rtl'; g.textAlign='center'; g.fillStyle='#ff6f3c';
   g.font='bold 62px Cairo, sans-serif'; g.fillText('شهادة بطل الألوان',500,150);
-  g.fillStyle='#1d3b5c'; g.font='bold 46px Cairo, sans-serif'; g.fillText(nm,500,250);
+  g.fillStyle='#1d3b5c';
+  var nfs=46; g.font='bold '+nfs+'px Cairo, sans-serif';
+  while(g.measureText(nm).width>840&&nfs>20){nfs-=2;g.font='bold '+nfs+'px Cairo, sans-serif';}
+  g.fillText(nm,500,250);
   g.font='bold 32px Cairo, sans-serif'; g.fillStyle='#5b7ea6';
   g.fillText('لوّن رسمة حلوة في تطبيق ألواني',500,320);
   var earned=parseInt(el('saveModal').dataset.stars||'0',10)||0;
@@ -256,9 +283,10 @@ function makeCertificate(){
   g.fillStyle='#5b7ea6'; g.font='bold 28px Cairo, sans-serif'; g.fillText(ds,500,600);
   g.font='bold 24px Cairo, sans-serif'; g.fillText('ألواني — elsayed1334.github.io/talween',500,660);
   var url=c.toDataURL('image/png');
+  modalMode='cert';
   el('savedImg').src=url;
   el('dlBtn').href=url; el('dlBtn').download='alwani-certificate.png';
-  renderStars(stars);
+  renderStars(earned);
 }
 function shareWhatsApp(){
   var img=el('savedImg');
@@ -320,7 +348,11 @@ el('saveBtn').onclick=saveImage;
 el('closeSave').onclick=function(){ el('saveModal').classList.remove('show'); };
 el('waBtn').onclick=shareWhatsApp;
 el('certBtn').onclick=makeCertificate;
-el('kidName').oninput=function(){setKidName(this.value);};
+el('kidName').oninput=function(){
+  setKidName(this.value);
+  if(!el('saveModal').classList.contains('show'))return;
+  if(modalMode==='cert')makeCertificate(); else refreshArtImage();
+};
 el('shareBtn').onclick=function(){
   var u=location.href,b=this;
   if(navigator.share){ navigator.share({title:'ألواني',url:u}).catch(function(){}); }
