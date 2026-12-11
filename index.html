@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>تلوين الأطفال — رسومات للتلوين</title>
+<meta name="description" content="تلوين الأطفال: رسومات خطوط جاهزة للتلوين، ألوان وفرشاة حرة، حفظ الصورة. مجاني بدون إعلانات.">
+<meta name="theme-color" content="#1b2b4b">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=1">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-1QWMDDZC1F"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-1QWMDDZC1F");</script>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><div class="logo">🎨</div><div><div class="brand-name">تلوين الأطفال</div><div class="brand-sub">اختار رسمة ولوّنها</div></div></div>
+  <div class="hud"><div class="stat"><b id="statVisits">0</b><span>زائر</span></div></div>
+</header>
+
+<main>
+  <section class="view active" id="view-list">
+    <div class="cats" id="cats"></div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section class="view" id="view-draw">
+    <div class="drawbar">
+      <button class="icobtn" id="backBtn">⬅ الرسومات</button>
+      <div class="dname" id="dname">رسمة</div>
+    </div>
+    <div class="canvaswrap"><canvas id="cv" width="720" height="720"></canvas></div>
+    <div class="palette" id="palette"></div>
+    <div class="tools">
+      <button class="tool active" data-tool="fill">🖌 تلوين</button>
+      <button class="tool" data-tool="brush">✏️ فرشاة</button>
+      <button class="tool" data-tool="erase">🧽 ممحاة</button>
+    </div>
+    <div class="sizes" id="sizes"></div>
+    <div class="acts">
+      <button class="btn ghost" id="undoBtn">↩️ تراجع</button>
+      <button class="btn ghost" id="clearBtn">🗑 من الأول</button>
+      <button class="btn" id="saveBtn">💾 حفظ الصورة</button>
+    </div>
+  </section>
+
+  <section class="view" id="view-support">
+    <div class="card">
+      <p class="sup-p">التطبيق <b>مجاني</b> بالكامل، بلا إعلانات ولا اشتراكات.</p>
+      <div class="sup-ways"><div>١) شارك التطبيق مع أصحابك</div><div>٢) للقادرين: دعم تطوعي على الحساب التالي</div></div>
+      <div class="bank">
+        <div class="row"><div><div class="lbl">اسم المستفيد</div><div class="val">السيد ابراهيم السيد اسماعيل</div></div></div>
+        <div class="row"><div><div class="lbl">البنك</div><div class="val">مصرف الراجحي</div></div></div>
+        <div class="row"><div><div class="lbl">رقم الحساب</div><div class="val" dir="ltr">077010010006080450838</div></div><button class="cp" data-v="077010010006080450838">نسخ</button></div>
+        <div class="row"><div><div class="lbl">الآيبان (IBAN)</div><div class="val" dir="ltr">SA62 8000 0856 6080 1045 0838</div></div><button class="cp" data-v="SA62 8000 0856 6080 1045 0838">نسخ</button></div>
+      </div>
+      <button class="btn share" id="shareBtn">مشاركة التطبيق</button>
+    </div>
+  </section>
+</main>
+
+<div class="modal" id="saveModal"><div class="mbox">
+  <div class="mtitle">صورتك جاهزة 🎉</div>
+  <img id="savedImg" alt="الرسمة الملوّنة">
+  <p class="mhint">اضغط مطولًا على الصورة واحفظها في صور جهازك.</p>
+  <a class="btn" id="dlBtn" download="talween.png">تحميل الصورة</a>
+  <button class="btn ghost" id="closeSave">تمام</button>
+</div></div>
+
+<nav class="tabs">
+  <button class="tab active" data-v="list">الرسومات</button>
+  <button class="tab" data-v="support">دعم التطبيق</button>
+</nav>
+
+<script src="drawings.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
