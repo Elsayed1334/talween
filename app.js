@@ -36,6 +36,7 @@ function renderGrid(){
 function show(v){
   document.querySelectorAll('.view').forEach(function(x){x.classList.remove('active')});
   el('view-'+v).classList.add('active');
+  document.body.classList.toggle('drawing', v==='draw');
   window.scrollTo({top:0,behavior:'smooth'});
 }
 function openDrawing(d){

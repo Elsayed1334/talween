@@ -62,7 +62,7 @@ var DRAWINGS=[
 
 {id:"gift",name:"هدية",cat:"shapes",svg:'<rect x="76" y="180" width="248" height="160" rx="10"/><rect x="60" y="130" width="280" height="54" rx="10"/><path d="M200 130 v210"/><path d="M200 130 q-70 0 -70 -40 q0 -30 34 -30 q36 0 36 70"/><path d="M200 130 q70 0 70 -40 q0 -30 -34 -30 q-36 0 -36 70"/>'},
 {id:"ball",name:"كرة",cat:"shapes",svg:'<circle cx="200" cy="212" r="150"/><path d="M200 152 l54 40 -20 64 h-68 l-20 -64 z"/><path d="M200 152 v-88 M254 192 l78 -28 M234 256 l48 66 M166 256 l-48 66 M146 192 l-78 -28"/>'},
-{id:"icecream",name:"آيس كريم",cat:"shapes",svg:'<path d="M140 240 L200 356 L260 240 z"/><path d="M140 240 h120"/><circle cx="200" cy="150" r="70"/><circle cx="158" cy="216" r="46"/><circle cx="242" cy="216" r="46"/><circle cx="200" cy="90" r="22"/>'},
+{id:"icecream",name:"آيس كريم",cat:"shapes",svg:'<path d="M136 250 L200 366 L264 250 z"/><path d="M136 250 h128"/><circle cx="200" cy="188" r="78"/><circle cx="200" cy="86" r="20"/><path d="M176 62 q24 -22 48 0"/>'},
 {id:"book",name:"كتاب",cat:"shapes",svg:'<path d="M200 140 q-70 -34 -140 -10 v190 q70 -24 140 10 z"/><path d="M200 140 q70 -34 140 -10 v190 q-70 -24 -140 10 z"/><path d="M200 140 v190"/><path d="M96 190 q50 -16 84 0 M96 240 q50 -16 84 0 M96 290 q50 -16 84 0"/><path d="M220 190 q50 -16 84 0 M220 240 q50 -16 84 0 M220 290 q50 -16 84 0"/>'},
 {id:"pencil",name:"قلم",cat:"shapes",svg:'<path d="M110 350 l22 -74 148 -148 52 52 -148 148 z"/><path d="M280 128 l52 52"/><path d="M132 276 l52 52"/><path d="M110 350 l58 -18 -40 -40 z"/>'},
 {id:"cup",name:"كوب",cat:"shapes",svg:'<path d="M96 160 h176 v120 q0 66 -88 66 q-88 0 -88 -66 z"/><path d="M272 190 q56 0 56 44 q0 44 -56 44"/><path d="M140 130 q-14 -30 8 -46 M186 130 q-14 -30 8 -46 M232 130 q-14 -30 8 -46"/>'},
