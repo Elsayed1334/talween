@@ -172,7 +172,7 @@ function saveImage(){
   o.fillStyle='#ffcf5c'; o.fillRect(0,W,out.width,96);
   o.fillStyle='#1b2b4b';
   o.font='bold 38px Cairo, sans-serif'; o.direction='rtl'; o.textAlign='right';
-  o.fillText('تلوين الأطفال', out.width-24, W+60);
+  o.fillText('ألواني', out.width-24, W+60);
   o.textAlign='left'; o.font='bold 26px Cairo, sans-serif';
   o.fillText('elsayed1334.github.io/talween', 24, W+58);
   var url=out.toDataURL('image/png');
@@ -196,7 +196,7 @@ el('saveBtn').onclick=saveImage;
 el('closeSave').onclick=function(){ el('saveModal').classList.remove('show'); };
 el('shareBtn').onclick=function(){
   var u=location.href,b=this;
-  if(navigator.share){ navigator.share({title:'تلوين الأطفال',url:u}).catch(function(){}); }
+  if(navigator.share){ navigator.share({title:'ألواني',url:u}).catch(function(){}); }
   else if(navigator.clipboard){ navigator.clipboard.writeText(u); b.textContent='اتنسخ اللينك ✓'; setTimeout(function(){b.textContent='مشاركة التطبيق'},1800); }
 };
 document.querySelectorAll('.cp').forEach(function(b){
