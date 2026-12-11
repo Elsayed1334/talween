@@ -116,3 +116,35 @@ body{background:
 .tab.active{background:linear-gradient(135deg,var(--sky),#3aa8ee);color:#fff;border-color:#2f97d8;box-shadow:0 3px 0 #2f97d855}
 .hint-line{color:var(--muted)}
 .modal{background:#1d3b5cbb}
+.stars{display:flex;gap:8px;justify-content:center;margin:6px 0 10px;font-size:30px;line-height:1}
+.stars i{font-style:normal;filter:grayscale(1) opacity(.35)}
+.stars i.on{filter:none;transform:scale(1.08)}
+.nmrow{display:flex;gap:8px;align-items:center;margin:10px 0 2px}
+.nmrow .lbl{font-size:13px;font-weight:800;color:var(--muted);white-space:nowrap}
+.nmrow .inp{flex:1;border:3px solid var(--line);border-radius:12px;padding:9px 12px;font-family:inherit;font-weight:800;font-size:15px;color:var(--txt);background:#fff}
+/* هيدر مضبوط على الموبايل */
+.top{flex-wrap:wrap;gap:8px;padding:10px 12px}
+.brand{min-width:0;flex:1 1 auto}
+.brand>div{min-width:0}
+.brand-name,.brand-sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hud{flex:0 0 auto}
+@media (max-width:430px){
+  .top{padding:8px 10px;gap:6px}
+  .logo{width:38px;height:38px;font-size:22px;border-radius:12px}
+  .brand-name{font-size:19px}
+  .brand-sub{font-size:10px}
+  .stat b{font-size:14px}.stat span{font-size:10px}
+  .hud{gap:6px}
+}
+@media (max-width:370px){
+  .brand-sub{display:none}
+  .brand-name{font-size:17px}
+  .logo{width:34px;height:34px;font-size:20px}
+}
+/* لوحة النجوم */
+.board{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.brow{display:flex;align-items:center;gap:10px;background:#f7fbff;border:3px solid var(--line);border-radius:16px;padding:10px 12px}
+.brow .rk{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:900;background:#fff;border:2px solid var(--line);color:#1d3b5c;flex:0 0 auto}
+.brow .bn{flex:1;font-weight:800;color:#1d3b5c;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brow .bs{font-size:15px;letter-spacing:-1px;flex:0 0 auto}
+.brow.gold{border-color:var(--sun);background:#fffaf0}

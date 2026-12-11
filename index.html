@@ -15,7 +15,7 @@
 <body>
 <header class="top">
   <div class="brand"><div class="logo">🎨</div><div><div class="brand-name">ألواني</div><div class="brand-sub">٥٠٠ رسمة — اختار ولوّن</div></div></div>
-  <div class="hud"><div class="stat"><b id="statVisits">0</b><span>زائر</span></div></div>
+  <div class="hud"><div class="stat"><b id="statStars">0</b><span>نجوم</span></div><div class="stat"><b id="statVisits">0</b><span>زائر</span></div></div>
 </header>
 
 <main>
@@ -44,6 +44,14 @@
     </div>
   </section>
 
+  <section class="view" id="view-board">
+    <div class="card">
+      <div class="mtitle">لوحة نجومي</div>
+      <p class="mhint">أحسن رسوماتك على الجهاز ده — محفوظة محليًا من غير نت.</p>
+      <div class="board" id="boardList"></div>
+    </div>
+  </section>
+
   <section class="view" id="view-support">
     <div class="card">
       <p class="sup-p">التطبيق <b>مجاني</b> بالكامل، بلا إعلانات ولا اشتراكات.</p>
@@ -61,18 +69,23 @@
 
 <div class="modal" id="saveModal"><div class="mbox">
   <div class="mtitle">برافو! صورتك جاهزة 🎉</div>
+  <div class="stars" id="starRow"></div>
   <img id="savedImg" alt="الرسمة الملوّنة">
+  <div class="nmrow"><label class="lbl" for="kidName">اسمك إيه؟</label><input id="kidName" class="inp" maxlength="18" placeholder="اكتب اسمك هنا"></div>
   <p class="mhint">اضغط مطولًا على الصورة واحفظها في صور جهازك.</p>
-  <a class="btn" id="dlBtn" download="talween.png">تحميل الصورة</a>
+  <a class="btn" id="dlBtn" download="alwani.png">تحميل الصورة</a>
+  <button class="btn ghost" id="waBtn">ابعت على واتساب</button>
+  <button class="btn ghost" id="certBtn">شهادة باسمي</button>
   <button class="btn ghost" id="closeSave">تمام</button>
 </div></div>
 
 <nav class="tabs">
   <button class="tab active" data-v="list">الرسومات</button>
+  <button class="tab" data-v="board">نجومي</button>
   <button class="tab" data-v="support">دعم التطبيق</button>
 </nav>
 
 <script src="cats.js?v=2"></script>
-<script src="app.js?v=5"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>

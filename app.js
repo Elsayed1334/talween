@@ -163,30 +163,142 @@ document.querySelectorAll('.tool').forEach(function(t){
   };
 });
 /* ---------- الحفظ ---------- */
+function kidName(){try{return localStorage.getItem('tw_name')||'';}catch(e){return '';}}
+function setKidName(v){try{localStorage.setItem('tw_name',v);}catch(e){}}
+function starsTotal(){try{return parseInt(localStorage.getItem('tw_stars')||'0',10)||0;}catch(e){return 0;}}
+function paintHeaderStars(){var b=el('statStars');if(b)b.textContent=starsTotal().toLocaleString('en-US');}
+function coverage(){
+  var img=ctx.getImageData(0,0,W,W),d=img.data,total=0,colored=0;
+  for(var i=0;i<d.length;i+=16){
+    var r=d[i],g=d[i+1],b=d[i+2];
+    total++;
+    var white=(r>238&&g>238&&b>238);
+    var dark=(r<110&&g<110&&b<110);
+    if(!white&&!dark)colored++;
+  }
+  return total?colored/total:0;
+}
+function starsFor(c){ if(c>=0.35)return 3; if(c>=0.2)return 2; if(c>=0.08)return 1; return 0; }
+function renderStars(n){
+  var row=el('starRow');if(!row)return;
+  var h='';
+  for(var i=0;i<3;i++)h+='<i class="'+(i<n?'on':'')+'">⭐</i>';
+  row.innerHTML=h;
+}
+function drawFooter(o,label){
+  o.fillStyle='#ffd54a'; o.fillRect(0,W,o.canvas.width,96);
+  o.fillStyle='#1d3b5c';
+  o.font='bold 38px Cairo, sans-serif'; o.direction='rtl'; o.textAlign='right';
+  o.fillText(label||'ألواني', o.canvas.width-24, W+60);
+  o.textAlign='left'; o.font='bold 24px Cairo, sans-serif';
+  o.fillText('elsayed1334.github.io/talween', 24, W+58);
+}
 function saveImage(){
   var out=document.createElement('canvas');
   out.width=W; out.height=W+96;
   var o=out.getContext('2d');
   o.fillStyle='#fff'; o.fillRect(0,0,out.width,out.height);
   o.drawImage(cv,0,0);
-  o.fillStyle='#ffcf5c'; o.fillRect(0,W,out.width,96);
-  o.fillStyle='#1b2b4b';
-  o.font='bold 38px Cairo, sans-serif'; o.direction='rtl'; o.textAlign='right';
-  o.fillText('ألواني', out.width-24, W+60);
-  o.textAlign='left'; o.font='bold 26px Cairo, sans-serif';
-  o.fillText('elsayed1334.github.io/talween', 24, W+58);
+  drawFooter(o,'ألواني');
+  var cov=coverage(),st=starsFor(cov);
+  if(cur){ var key='tw_st_'+cur.id; var prev=0;
+    try{prev=parseInt(localStorage.getItem(key)||'0',10)||0;}catch(e){}
+    if(st>prev){ try{
+      localStorage.setItem(key,String(st));
+      localStorage.setItem('tw_sn_'+cur.id,cur.name||'رسمة');
+      localStorage.setItem('tw_sd_'+cur.id,String(Date.now()));
+      localStorage.setItem('tw_stars',String(starsTotal()+(st-prev)));
+    }catch(e){} }
+  }
+  paintHeaderStars();
+  renderStars(st);
+  el('kidName').value=kidName();
   var url=out.toDataURL('image/png');
   el('savedImg').src=url;
   el('dlBtn').href=url;
-  el('dlBtn').download='talween-'+(cur?cur.id:'art')+'.png';
+  el('dlBtn').download='alwani-'+(cur?cur.id:'art')+'.png';
   el('saveModal').classList.add('show');
+  el('saveModal').dataset.stars=String(st);
+}
+function makeCertificate(){
+  var nm=(el('kidName').value||kidName()||'بطل الألوان').trim();
+  setKidName(nm); paintHeaderStars();
+  var st=starsTotal();
+  var c=document.createElement('canvas'); c.width=1000; c.height=720;
+  var g=c.getContext('2d');
+  var bg=g.createLinearGradient(0,0,1000,720); bg.addColorStop(0,'#eaf6ff'); bg.addColorStop(1,'#fff6d9');
+  g.fillStyle=bg; g.fillRect(0,0,1000,720);
+  g.strokeStyle='#ffd54a'; g.lineWidth=18; g.strokeRect(22,22,956,676);
+  g.strokeStyle='#5ec2ff'; g.lineWidth=6; g.strokeRect(48,48,904,624);
+  g.direction='rtl'; g.textAlign='center'; g.fillStyle='#ff6f3c';
+  g.font='bold 62px Cairo, sans-serif'; g.fillText('شهادة بطل الألوان',500,150);
+  g.fillStyle='#1d3b5c'; g.font='bold 46px Cairo, sans-serif'; g.fillText(nm,500,250);
+  g.font='bold 32px Cairo, sans-serif'; g.fillStyle='#5b7ea6';
+  g.fillText('لوّن رسمة حلوة في تطبيق ألواني',500,320);
+  var stars=Math.min(3,Math.max(1,st?1:1));
+  g.font='64px Cairo, sans-serif'; g.fillStyle='#ffb300';
+  g.fillText('⭐ ⭐ ⭐',500,430);
+  g.fillStyle='#1d3b5c'; g.font='bold 40px Cairo, sans-serif';
+  g.fillText('مجموع نجومك: '+st,500,520);
+  var d=new Date(),ds=d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate();
+  g.fillStyle='#5b7ea6'; g.font='bold 28px Cairo, sans-serif'; g.fillText(ds,500,600);
+  g.font='bold 24px Cairo, sans-serif'; g.fillText('ألواني — elsayed1334.github.io/talween',500,660);
+  var url=c.toDataURL('image/png');
+  el('savedImg').src=url;
+  el('dlBtn').href=url; el('dlBtn').download='alwani-certificate.png';
+  renderStars(stars);
+}
+function shareWhatsApp(){
+  var img=el('savedImg');
+  var nm=(el('kidName').value||'').trim(); if(nm)setKidName(nm);
+  var text='شوف رسمتي في تطبيق ألواني 🎨 https://elsayed1334.github.io/talween/';
+  function fallback(){
+    el('dlBtn').click();
+    window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank');
+  }
+  try{
+    if(navigator.canShare && img.src.indexOf('data:image')===0){
+      img.src && fetch(img.src).then(function(r){return r.blob();}).then(function(b){
+        var f=new File([b],'alwani.png',{type:'image/png'});
+        if(navigator.canShare({files:[f]})){ navigator.share({files:[f],text:text}).catch(fallback); }
+        else fallback();
+      }).catch(fallback);
+      return;
+    }
+  }catch(e){}
+  fallback();
 }
 /* ---------- تابات وعدّاد ---------- */
+function renderBoard(){
+  var box=el('boardList'); if(!box)return;
+  var rows=[],i,st,k;
+  try{
+    for(i=0;i<localStorage.length;i++){
+      k=localStorage.key(i);
+      if(!k||k.indexOf('tw_st_')!==0)continue;
+      var id=k.slice(6);
+      var s2=parseInt(localStorage.getItem(k)||'0',10)||0;
+      if(!s2)continue;
+      rows.push({id:id,stars:s2,name:localStorage.getItem('tw_sn_'+id)||'رسمة',at:parseInt(localStorage.getItem('tw_sd_'+id)||'0',10)||0});
+    }
+  }catch(e){}
+  rows.sort(function(a,b){return (b.stars-a.stars)||(b.at-a.at);});
+  rows=rows.slice(0,20);
+  if(!rows.length){ box.innerHTML='<div class="hint-line">لسه مفيش نجوم. لوّن رسمة واحفظها وهيظهر اسمها هنا.</div>'; return; }
+  var h='';
+  rows.forEach(function(r,idx){
+    var stars=''; for(var j=0;j<r.stars;j++)stars+='⭐';
+    h+='<div class="brow'+(idx===0?' gold':'')+'"><div class="rk">'+(idx+1)+'</div><div class="bn">'+esc(r.name)+'</div><div class="bs">'+stars+'</div></div>';
+  });
+  box.innerHTML=h;
+}
 document.querySelectorAll('.tab').forEach(function(t){
   t.onclick=function(){
     document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('active')});
     t.classList.add('active');
-    show(t.dataset.v==='support'?'support':'list');
+    var v=t.dataset.v;
+    if(v==='board')renderBoard();
+    show(v);
   };
 });
 el('backBtn').onclick=function(){ show('list'); };
@@ -194,6 +306,9 @@ el('undoBtn').onclick=undo;
 el('clearBtn').onclick=clearAll;
 el('saveBtn').onclick=saveImage;
 el('closeSave').onclick=function(){ el('saveModal').classList.remove('show'); };
+el('waBtn').onclick=shareWhatsApp;
+el('certBtn').onclick=makeCertificate;
+el('kidName').oninput=function(){setKidName(this.value);};
 el('shareBtn').onclick=function(){
   var u=location.href,b=this;
   if(navigator.share){ navigator.share({title:'ألواني',url:u}).catch(function(){}); }
@@ -209,6 +324,6 @@ try{
   localStorage.setItem(vk,String(vn));
   el('statVisits').textContent=vn.toLocaleString('en-US');
 }catch(e){}
-renderCats(); renderGrid(); renderPalette(); renderSizes();
+renderCats(); renderGrid(); renderPalette(); renderSizes(); paintHeaderStars(); renderBoard();
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){}); }
 })();
