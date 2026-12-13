@@ -18,7 +18,7 @@ function loadCat(id, cb){
   if(loading[id]) return;
   loading[id]=true;
   var s=document.createElement('script');
-  s.src='data/'+id+'.js';
+  s.src='data/'+id+'.js?v=2';
   s.onload=function(){ cb(); };
   s.onerror=function(){ loading[id]=false; el('grid').innerHTML='<div class="hint-line">مش قادر أحمّل القسم. اتأكد من النت وجرّب تاني.</div>'; };
   document.head.appendChild(s);
@@ -59,7 +59,7 @@ function addMore(){
     var d=items[i];
     var b=document.createElement('button');
     b.className='dcard';
-    b.innerHTML='<svg viewBox="0 0 400 400"><g fill="none" stroke="#111" stroke-width="'+sw()+'" stroke-linecap="round" stroke-linejoin="round">'+d.svg+'</g></svg><div class="nm">'+esc(d.name)+'</div>';
+    b.innerHTML='<svg viewBox="0 0 400 400"><g fill="none" stroke="#111" stroke-width="'+sw()+'" stroke-linecap="round" stroke-linejoin="round">'+d.svg+'</g></svg><div class="nm">'+esc(d.name)+'</div>'+(d.en?'<div class="nen" dir="ltr">'+esc(d.en)+'</div>':'');
     b.onclick=(function(dd){ return function(){ openDrawing(dd) }; })(d);
     frag.appendChild(b);
   }
@@ -72,7 +72,7 @@ function show(v){
   document.body.classList.toggle('drawing', v==='draw');
   window.scrollTo({top:0,behavior:'smooth'});
 }
-function openDrawing(d){ cur=d; el('dname').textContent=d.name; undoStack=[]; show('draw'); loadArt(); }
+function openDrawing(d){ cur=d; el('dname').textContent=d.name+(d.en?' · '+d.en:''); undoStack=[]; show('draw'); loadArt(); }
 function loadArt(){
   ctx.setTransform(1,0,0,1,0,0);
   ctx.fillStyle='#fff'; ctx.fillRect(0,0,W,W);
