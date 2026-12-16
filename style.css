@@ -184,3 +184,11 @@ body{background:
 
 .drawbar .dname{flex:1 1 auto;min-width:0;text-align:center;font-size:15px;line-height:1.3;overflow:hidden}
 .drawbar .icobtn{flex:0 0 auto}
+
+/* ---------- لوحة المتصدرين بين كل الأطفال ---------- */
+.lbstatus{font-size:12.5px;font-weight:800;color:#5b7ea6;margin:8px 0 2px;background:#f2f9ff;border:2px dashed var(--line);border-radius:12px;padding:7px 10px;text-align:center}
+.brow.me{border-color:#6fd36f;background:#f2fff4;box-shadow:0 3px 0 #6fd36f33}
+#nameModal .inp{width:100%;border:3px solid var(--line);border-radius:14px;padding:11px 14px;font-family:inherit;font-weight:800;font-size:17px;color:var(--txt);background:#fff;margin:6px 0 12px;text-align:center}
+#nameModal .mbox{text-align:center}
+.lbname{font-size:13px;font-weight:800;color:#5b7ea6;margin-top:12px;text-align:center}
+.lnk{background:none;border:0;color:#ff6f3c;font:inherit;font-weight:900;cursor:pointer;text-decoration:underline;padding:0 4px}

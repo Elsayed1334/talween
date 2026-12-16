@@ -496,6 +496,102 @@ function renderBoard(){
   });
   box.innerHTML=h;
 }
+/* ---------- لوحة المتصدرين (كل الأطفال) — Firestore REST على مشروع itqan-ifrs ---------- */
+/* قراءة وكتابة مجهولة الهوية: مفيش تسجيل دخول، مفيش إيميل ولا موبايل ولا صورة.
+   اللي بيتحفظ: اسم الطفل اللي هو كتبه + نجوم الأسبوع + مفتاح الأسبوع + وقت + معرّف جهاز عشوائي. */
+var LB={proj:'itqan-ifrs',key:'AIzaSyDMgFwNHLBght8iAeSMFAnEQ4Eq0Hxz5u0',coll:'talween_scores'};
+var LB_BASE='https://firestore.googleapis.com/v1/projects/'+LB.proj+'/databases/(default)/documents';
+function deviceId(){
+  var d=''; try{ d=localStorage.getItem('tw_dev')||''; }catch(e){}
+  if(!d){ d='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,8); try{ localStorage.setItem('tw_dev',d); }catch(e){} }
+  return d;
+}
+function cleanName(v){
+  v=String(v==null?'':v).replace(/[\u0000-\u001f\u007f<>]/g,' ').replace(/\s+/g,' ').trim();
+  return v.slice(0,18);
+}
+function lbWeek(){ var w=weekStart(new Date()); return ''+w.getFullYear()+('0'+(w.getMonth()+1)).slice(-2)+('0'+w.getDate()).slice(-2); }
+function lbHash(s){ var h=2166136261; for(var i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return (h>>>0).toString(36); }
+function lbDocId(nm,wk){ return 'w'+wk+'_'+lbHash(nm); }
+function lbUrl(id){ return LB_BASE+'/'+LB.coll+'/'+encodeURIComponent(id)+'?key='+LB.key; }
+function lbPush(){
+  var nm=cleanName(kidName()), st=weekStars();
+  if(!nm||st<=0) return;
+  if(navigator.onLine===false) return;
+  var wk=lbWeek(), url=lbUrl(lbDocId(nm,wk));
+  fetch(url).then(function(r){
+    if(r.status===404) return {missing:true};
+    if(!r.ok) throw new Error('read '+r.status);
+    return r.json();
+  }).then(function(j){
+    var prev=0;
+    if(j&&j.fields&&j.fields.stars&&j.fields.stars.integerValue) prev=parseInt(j.fields.stars.integerValue,10)||0;
+    var val=Math.max(prev,st);
+    var body={fields:{
+      name:{stringValue:nm},
+      week:{stringValue:wk},
+      stars:{integerValue:String(val)},
+      updated:{integerValue:String(Date.now())},
+      device:{stringValue:deviceId()}
+    }};
+    return fetch(url,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  }).then(function(r){ if(r&&!r.ok) throw new Error('write '+r.status); }).catch(function(){});
+}
+function lbCacheRead(){ try{ var o=JSON.parse(localStorage.getItem('tw_lb_cache')||'null'); return (o&&o.wk===lbWeek())?o:null; }catch(e){ return null; } }
+function lbCacheWrite(rows){ try{ localStorage.setItem('tw_lb_cache',JSON.stringify({wk:lbWeek(),at:Date.now(),rows:rows})); }catch(e){} }
+function lbPull(cb){
+  var wk=lbWeek(), done=false;
+  function fin(err,rows){ if(done)return; done=true; cb(err,rows); }
+  setTimeout(function(){ fin(new Error('timeout')); },10000);
+  var q={structuredQuery:{from:[{collectionId:LB.coll}],
+    where:{fieldFilter:{field:{fieldPath:'week'},op:'EQUAL',value:{stringValue:wk}}},limit:300}};
+  fetch(LB_BASE+':runQuery?key='+LB.key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(q)})
+    .then(function(r){ if(!r.ok) throw new Error('http '+r.status); return r.json(); })
+    .then(function(list){
+      var out=[];
+      (list||[]).forEach(function(it){
+        var f=it&&it.document&&it.document.fields; if(!f) return;
+        var st=(f.stars&&f.stars.integerValue)?parseInt(f.stars.integerValue,10)||0:0;
+        if(st<1) return;
+        out.push({name:cleanName((f.name&&f.name.stringValue)||'بطل الألوان')||'بطل الألوان',stars:st,
+          updated:(f.updated&&f.updated.integerValue)?parseInt(f.updated.integerValue,10)||0:0});
+      });
+      out.sort(function(a,b){ return (b.stars-a.stars)||(a.updated-b.updated); });
+      out=out.slice(0,10);
+      lbCacheWrite(out); fin(null,out);
+    })
+    .catch(function(e){ fin(e||new Error('net')); });
+}
+function timeAgo(t){ var m=Math.round((Date.now()-(t||0))/60000); if(m<1)return 'دلوقتي'; if(m<60)return 'قبل '+m+' دقيقة'; var hh=Math.round(m/60); if(hh<24)return 'قبل '+hh+' ساعة'; return 'قبل '+Math.round(hh/24)+' يوم'; }
+function lbPaint(rows){
+  var bx=el('lbList'); if(!bx) return;
+  var me=cleanName(kidName()), h='';
+  rows.forEach(function(r,idx){
+    var medal=idx===0?'🥇':idx===1?'🥈':idx===2?'🥉':String(idx+1);
+    var isMe=!!(me&&r.name===me);
+    h+='<div class="brow'+(idx===0?' gold':'')+(isMe?' me':'')+'"><div class="rk">'+medal+'</div><div class="bn">'+esc(r.name)+(isMe?'<span class="bn2">ده انت 🎉</span>':'')+'</div><div class="bs">'+r.stars+' ⭐</div></div>';
+  });
+  bx.innerHTML=h;
+}
+function lbSync(){
+  var bx=el('lbList'), ss=el('lbStatus');
+  if(bx&&!bx.dataset.filled) bx.innerHTML='<div class="hint-line">بجيب نتائج كل الأطفال…</div>';
+  if(ss) ss.textContent='بنوصل بالسيرفر…';
+  lbPush();
+  lbPull(function(err,rows){
+    var bx=el('lbList'), ss=el('lbStatus'); if(!bx) return;
+    bx.dataset.filled='1';
+    if(err){
+      var c=lbCacheRead();
+      if(c&&c.rows&&c.rows.length){ lbPaint(c.rows); if(ss) ss.textContent='مفيش نت دلوقتي — دي آخر نتائج محفوظة ('+timeAgo(c.at)+')'; }
+      else { bx.innerHTML='<div class="hint-line">مفيش نت دلوقتي ولسه مفيش نتائج محفوظة. نجومك على الجهاز موجودة تحت 👇</div>'; if(ss) ss.textContent='مفيش اتصال بالسيرفر'; }
+      return;
+    }
+    if(ss) ss.textContent='متحدّث '+timeAgo(Date.now())+' — التصفير كل يوم اثنين';
+    if(!rows.length){ bx.innerHTML='<div class="hint-line">لسه محدش سجّل نجوم الأسبوع ده. لوّن رسمة واحفظها وهتلاقي اسمك هنا.</div>'; return; }
+    lbPaint(rows);
+  });
+}
 /* ---------- مسابقة الأسبوع ---------- */
 var THEME_POOL=[['ramadan',0],['farm',0],['animals',3],['flowers',2],['birds',1],['cars',0],['mosques',0],['fruits',0],['nature',2],['detailed',0],['shapes',0],['ramadan',5],['farm',8],['animals',10],['flowers',6],['birds',5]];
 function weekStart(d){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());var k=(x.getDay()+6)%7;x.setDate(x.getDate()-k);return x;}
@@ -511,6 +607,7 @@ function addContestEntry(st){
   var e={i:cur.id,n:cur.name,c:cur._c||cat,wk:wk,s:st,t:now,nm:(kidName()||'').slice(0,18)};
   if(idx>=0){ if(all[idx].s>=st) return; all[idx]=e; } else all.push(e);
   saveContest(all);
+  lbPush();
 }
 function contestRows(){
   var wk=weekKey(new Date());
@@ -538,9 +635,15 @@ function renderContest(){
      '<div class="wrow"><span>باقي '+left+' يوم</span><span>نجومك الأسبوع ده: <b>'+weekStars()+'</b></span></div>'+
      '<div class="theme" id="themeBox"><div class="thint">بجهّز رسمة الأسبوع…</div></div>'+
      '<button class="btn" id="shareScore">📣 شارك نتيجتك</button></div>';
-  h+='<div class="card" style="margin-top:12px"><div class="mtitle">لوحة المتصدرين</div>';
+  h+='<div class="card" style="margin-top:12px"><div class="mtitle">لوحة المتصدرين — كل الأطفال</div>'+
+     '<p class="mhint">أعلى ١٠ أطفال الأسبوع ده، والنجوم بتتصفّر كل يوم اثنين. اللي بيظهر اسم الطفل اللي هو كتبه بس — مفيش إيميل ولا موبايل ولا صورة.</p>'+
+     '<div class="lbstatus" id="lbStatus">بنوصل بالسيرفر…</div>'+
+     '<div class="board" id="lbList"><div class="hint-line">بجيب النتائج…</div></div>'+
+     '<div class="lbname">اسمك الحالي: <b id="lbMe">'+(esc(cleanName(kidName()))||'لسه مش مكتوب')+'</b> <button class="lnk" id="lbRename">غيّره</button></div>'+
+     '</div>';
+  h+='<div class="card" style="margin-top:12px"><div class="mtitle">نجومك على الجهاز</div><p class="mhint">احتياطي بيشتغل من غير نت — نجومك المحفوظة على الجهاز ده.</p>';
   if(!rows.length){
-    h+='<div class="hint-line">لسه محدش سجّل نجوم الأسبوع ده. لوّن رسمة واحفظها وهتلاقي اسمك هنا.</div>';
+    h+='<div class="hint-line">لسه مفيش نجوم محفوظة على الجهاز. لوّن رسمة واحفظها.</div>';
   }else{
     h+='<div class="board">';
     rows.slice(0,10).forEach(function(r,idx){
@@ -552,6 +655,8 @@ function renderContest(){
   h+='</div>';
   box.innerHTML=h;
   var sb=el('shareScore'); if(sb) sb.onclick=shareScore;
+  var rb=el('lbRename'); if(rb) rb.onclick=openNameModal;
+  lbSync();
   loadCat(t[0],function(){
     var arr=CATS_DATA[t[0]]||[], d=arr.length?arr[t[1]%arr.length]:null;
     var tb=el('themeBox'); if(!tb) return;
@@ -598,6 +703,26 @@ function sayPraise(){
   var st=parseInt(el('saveModal').dataset.stars||'0',10)||0;
   if(!speak(praiseText(st))) toast('مفيش صوت عربي على الجهاز');
 }
+/* ---------- اسم الطفل (أول مرة) ---------- */
+function openNameModal(){
+  var m=el('nameModal'); if(!m) return;
+  var f=el('firstNm'); if(f) f.value=kidName();
+  m.classList.add('show');
+  setTimeout(function(){ try{ if(f) f.focus(); }catch(e){} },150);
+}
+function closeNameModal(){ var m=el('nameModal'); if(m) m.classList.remove('show'); }
+function saveFirstName(){
+  var f=el('firstNm'), v=cleanName(f?f.value:'');
+  if(!v){ if(f) f.focus(); return; }
+  setKidName(v);
+  closeNameModal();
+  if(el('kidName')) el('kidName').value=v;
+  paintHeaderStars(); renderBoard();
+  if(el('lbMe')) el('lbMe').textContent=v;
+  lbPush();
+  if(document.getElementById('view-contest').classList.contains('active')) renderContest();
+  toast('أهلاً يا '+v+' 🎨');
+}
 document.querySelectorAll('.tab').forEach(function(t){
   t.onclick=function(){
     document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('active')});
@@ -633,7 +758,13 @@ document.querySelectorAll('.cp').forEach(function(b){
   };
 });
 
+var _fns=el('firstNmSave'); if(_fns) _fns.onclick=saveFirstName;
+var _fnk=el('firstNmSkip'); if(_fnk) _fnk.onclick=function(){ closeNameModal(); };
+var _fni=el('firstNm'); if(_fni) _fni.onkeydown=function(ev){ if(ev.key==='Enter'){ ev.preventDefault(); saveFirstName(); } };
+var _nmc=el('nameModal'); if(_nmc) _nmc.onclick=function(ev){ if(ev.target===_nmc) closeNameModal(); };
+window.addEventListener('online',function(){ lbPush(); });
 renderCats(); renderGrid(); renderPalette(); renderSizes(); paintHeaderStars(); renderBoard(); renderLevels(); paintMute();
+if(!cleanName(kidName())) setTimeout(openNameModal,700);
 if(window.speechSynthesis&&speechSynthesis.addEventListener){ speechSynthesis.addEventListener('voiceschanged',function(){}); }
 var _pb=el('packBtn'); if(_pb) _pb.onclick=exportTeacherPack;
 var _db=el('pdfBtn'); if(_db) _db.onclick=exportCurrentPDF;
