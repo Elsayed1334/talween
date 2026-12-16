@@ -14,7 +14,7 @@ try{ voiceOn=localStorage.getItem('tw_voice')!=='0'; }catch(e){}
 var cat=CATS[0][0], cur=null, color=COLORS[0], tool='fill', brush=26;
 var PAGE=24, shown=0, items=null, io=null, loading={};
 var cv=document.getElementById('cv'), ctx=cv.getContext('2d',{willReadFrequently:true});
-var undoStack=[], drawing=false, lastPt=null;
+var undoStack=[], drawing=false, lastPt=null, dirty=false;
 
 function el(i){return document.getElementById(i)}
 function toast(m){var t=el('toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toast';document.body.appendChild(t)}t.textContent=m;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove('show')},2200)}
@@ -33,7 +33,7 @@ function renderLevels(){
     b.innerHTML='<b>'+esc(L[1])+'</b><span>'+esc(L[2])+'</span>';
     b.onclick=function(){
       if(level===L[0]) return;
-      if(cur&&coverage()>0.004&&!confirm('لو غيّرت المستوى هتبدأ الرسمة من الأول. تكمّل؟')) return;
+      if(cur&&dirty&&!confirm('لو غيّرت المستوى هتبدأ الرسمة من الأول. تكمّل؟')) return;
       level=L[0];
       try{ localStorage.setItem('tw_level',level); }catch(e){}
       renderLevels(); loadArt();
@@ -150,7 +150,7 @@ function loadArt(){
   ctx.setTransform(1,0,0,1,0,0);
   ctx.fillStyle='#fff'; ctx.fillRect(0,0,W,W);
   var img=new Image();
-  img.onload=function(){ ctx.drawImage(img,0,0,W,W); undoStack=[]; pushUndo(); };
+  img.onload=function(){ ctx.drawImage(img,0,0,W,W); undoStack=[]; dirty=false; pushUndo(); };
   img.src=artDataURL(cur);
 }
 function pushUndo(){ try{ undoStack.push(ctx.getImageData(0,0,W,W)); if(undoStack.length>8) undoStack.shift(); }catch(e){} }
@@ -158,7 +158,7 @@ function undo(){ if(undoStack.length<2) return; undoStack.pop(); ctx.putImageDat
 function clearAll(){
   ctx.fillStyle='#fff'; ctx.fillRect(0,0,W,W);
   var img=new Image();
-  img.onload=function(){ ctx.drawImage(img,0,0,W,W); pushUndo(); };
+  img.onload=function(){ ctx.drawImage(img,0,0,W,W); dirty=false; pushUndo(); };
   img.src=artDataURL(cur);
 }
 /* ---------- أدوات التلوين ---------- */
@@ -194,6 +194,7 @@ function floodFill(sx,sy,hex){
 function pos(e){ var r=cv.getBoundingClientRect(); return [(e.clientX-r.left)*(W/r.width),(e.clientY-r.top)*(W/r.height)]; }
 cv.addEventListener('pointerdown',function(e){
   if(!cur) return;
+  dirty=true;
   try{ cv.setPointerCapture(e.pointerId); }catch(err){}
   var p=pos(e);
   if(tool==='fill'){ pushUndo(); floodFill(p[0],p[1],color); return; }
