@@ -731,6 +731,7 @@ document.querySelectorAll('.tab').forEach(function(t){
     if(v==='board')renderBoard();
     if(v==='contest')renderContest();
     show(v);
+    try{ history.replaceState(null,'','#'+v); }catch(e){}
   };
 });
 el('backBtn').onclick=function(){ show('list'); };
@@ -765,6 +766,12 @@ var _nmc=el('nameModal'); if(_nmc) _nmc.onclick=function(ev){ if(ev.target===_nm
 window.addEventListener('online',function(){ lbPush(); });
 renderCats(); renderGrid(); renderPalette(); renderSizes(); paintHeaderStars(); renderBoard(); renderLevels(); paintMute();
 if(!cleanName(kidName())) setTimeout(openNameModal,700);
+(function(){
+  var h=(location.hash||'').replace('#','');
+  if(h==='contest'||h==='board'||h==='support'||h==='list'){
+    var b=document.querySelector('.tab[data-v="'+h+'"]'); if(b) b.click();
+  }
+})();
 if(window.speechSynthesis&&speechSynthesis.addEventListener){ speechSynthesis.addEventListener('voiceschanged',function(){}); }
 var _pb=el('packBtn'); if(_pb) _pb.onclick=exportTeacherPack;
 var _db=el('pdfBtn'); if(_db) _db.onclick=exportCurrentPDF;
