@@ -567,9 +567,9 @@ function lbPaint(rows){
   var bx=el('lbList'); if(!bx) return;
   var me=cleanName(kidName()), h='';
   rows.forEach(function(r,idx){
-    var medal=idx===0?'🥇':idx===1?'🥈':idx===2?'🥉':String(idx+1);
     var isMe=!!(me&&r.name===me);
-    h+='<div class="brow'+(idx===0?' gold':'')+(isMe?' me':'')+'"><div class="rk">'+medal+'</div><div class="bn">'+esc(r.name)+(isMe?'<span class="bn2">ده انت 🎉</span>':'')+'</div><div class="bs">'+r.stars+' ⭐</div></div>';
+    var cls='rk'+(idx===0?' rk1':idx===1?' rk2':idx===2?' rk3':'');
+    h+='<div class="brow'+(idx===0?' gold':'')+(isMe?' me':'')+'"><div class="'+cls+'">'+(idx+1)+'</div><div class="bn">'+esc(r.name)+(isMe?'<span class="bn2">ده انت</span>':'')+'</div><div class="bs">'+r.stars+' ⭐</div></div>';
   });
   bx.innerHTML=h;
 }
@@ -584,7 +584,7 @@ function lbSync(){
     if(err){
       var c=lbCacheRead();
       if(c&&c.rows&&c.rows.length){ lbPaint(c.rows); if(ss) ss.textContent='مفيش نت دلوقتي — دي آخر نتائج محفوظة ('+timeAgo(c.at)+')'; }
-      else { bx.innerHTML='<div class="hint-line">مفيش نت دلوقتي ولسه مفيش نتائج محفوظة. نجومك على الجهاز موجودة تحت 👇</div>'; if(ss) ss.textContent='مفيش اتصال بالسيرفر'; }
+      else { bx.innerHTML='<div class="hint-line">لوحة كل الأطفال مش متاحة دلوقتي (مفيش نت). نجومك على الجهاز موجودة تحت.</div>'; if(ss) ss.textContent='مفيش اتصال بالسيرفر'; }
       return;
     }
     if(ss) ss.textContent='متحدّث '+timeAgo(Date.now())+' — التصفير كل يوم اثنين';
@@ -721,7 +721,7 @@ function saveFirstName(){
   if(el('lbMe')) el('lbMe').textContent=v;
   lbPush();
   if(document.getElementById('view-contest').classList.contains('active')) renderContest();
-  toast('أهلاً يا '+v+' 🎨');
+  toast('أهلاً يا '+v);
 }
 document.querySelectorAll('.tab').forEach(function(t){
   t.onclick=function(){

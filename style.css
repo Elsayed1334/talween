@@ -188,6 +188,9 @@ body{background:
 /* ---------- لوحة المتصدرين بين كل الأطفال ---------- */
 .lbstatus{font-size:12.5px;font-weight:800;color:#5b7ea6;margin:8px 0 2px;background:#f2f9ff;border:2px dashed var(--line);border-radius:12px;padding:7px 10px;text-align:center}
 .brow.me{border-color:#6fd36f;background:#f2fff4;box-shadow:0 3px 0 #6fd36f33}
+.brow .rk.rk1{background:#ffd54a;border-color:#e0a400;color:#5a3d00}
+.brow .rk.rk2{background:#e6ecf5;border-color:#b9c6d8;color:#33465c}
+.brow .rk.rk3{background:#f6d3b4;border-color:#dda171;color:#5a3a1c}
 #nameModal .inp{width:100%;border:3px solid var(--line);border-radius:14px;padding:11px 14px;font-family:inherit;font-weight:800;font-size:17px;color:var(--txt);background:#fff;margin:6px 0 12px;text-align:center}
 #nameModal .mbox{text-align:center}
 .lbname{font-size:13px;font-weight:800;color:#5b7ea6;margin-top:12px;text-align:center}
