@@ -4,17 +4,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ألواني — لوّن والعب</title>
-<meta name="description" content="ألواني: ٥٠٠ رسمة جاهزة للتلوين بالإصبع (حيوانات، طيور، ورد، مساجد، مركبات)، ألوان وفرش، حفظ الصورة ومشاركتها، ونجوم ومكافآت. مجاني بدون إعلانات.">
+<meta name="description" content="ألواني: ٥٥٨ رسمة جاهزة للتلوين بالإصبع (حيوانات، مزرعة، رمضان والعيد، طيور، ورد، مساجد، مركبات)، مستويات صعوبة، ألوان وفرش، صوت يشجّع الطفل باسمه، مسابقة أسبوعية بلوحة متصدرين، حفظ الصورة ومشاركتها. مجاني بدون إعلانات.">
 <meta name="theme-color" content="#5ec2ff">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-1QWMDDZC1F"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-1QWMDDZC1F");</script>
 </head>
 <body>
 <header class="top">
-  <div class="brand"><div class="logo">🎨</div><div><div class="brand-name">ألواني</div><div class="brand-sub">٥٠٠ رسمة — اختار ولوّن</div></div></div>
+  <div class="brand"><div class="logo">🎨</div><div><div class="brand-name">ألواني</div><div class="brand-sub">٥٥٨ رسمة — اختار ولوّن</div></div></div>
   <div class="hud"><div class="stat" title="مجموع النجوم"><b id="statStars">0</b><span>⭐ نجومك</span></div><div class="stat" title="عدد الرسومات اللي خلصتها"><b id="statAch">0</b><span>🏆 إنجازات</span></div></div>
 </header>
 
@@ -29,7 +29,9 @@
     <div class="drawbar">
       <button class="icobtn" id="backBtn">⬅ الرسومات</button>
       <div class="dname" id="dname">رسمة</div>
+      <button class="icobtn" id="muteBtn" title="الصوت شغال">🔊</button>
     </div>
+    <div class="levels" id="levels"></div>
     <div class="canvaswrap"><canvas id="cv" width="720" height="720"></canvas></div>
     <div class="palette" id="palette"></div>
     <div class="tools">
@@ -44,6 +46,10 @@
       <button class="btn" id="saveBtn">💾 حفظ الصورة</button>
       <button class="btn ghost" id="pdfBtn">🖨️ تحميل PDF للطباعة</button>
     </div>
+  </section>
+
+  <section class="view" id="view-contest">
+    <div id="contestBody"></div>
   </section>
 
   <section class="view" id="view-board">
@@ -77,19 +83,21 @@
   <p class="mhint">اضغط مطولًا على الصورة واحفظها في صور جهازك.</p>
   <a class="btn" id="dlBtn" download="alwani.png">تحميل الصورة</a>
   <button class="btn ghost" id="waBtn">ابعت على واتساب</button>
+  <button class="btn ghost" id="sayBtn">🔊 اسمع</button>
   <button class="btn ghost" id="certBtn">شهادة باسمي</button>
   <button class="btn ghost" id="closeSave">تمام</button>
 </div></div>
 
 <nav class="tabs">
   <button class="tab active" data-v="list">الرسومات</button>
+  <button class="tab" data-v="contest">المسابقة</button>
   <button class="tab" data-v="board">نجومي</button>
   <button class="tab" data-v="support">دعم التطبيق</button>
 </nav>
 
-<script src="cats.js?v=2"></script>
+<script src="cats.js?v=3"></script>
 <script src="pdf.js?v=1"></script>
-<script src="app.js?v=13"></script>
+<script src="app.js?v=14"></script>
 <div id="netFoot" dir="rtl" style="display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;padding:9px 10px;margin:18px 10px 76px;background:#101c31;color:#e8d9a0;border-radius:12px;font-size:13px;line-height:1.7;text-align:center"><a href="https://elsayed1334.github.io/hikayat-net/" style="color:#c9a227;text-decoration:none;font-weight:800;white-space:nowrap">شبكة الحكايات</a><span style="color:#c9a22788">·</span><a href="https://elsayed1334.github.io/riwaq/" style="color:#fff;text-decoration:none;font-weight:700;white-space:nowrap">رواق</a><span style="color:#c9a22788">·</span><a href="https://elsayed1334.github.io/mamlakat-alhawadit/" style="color:#fff;text-decoration:none;font-weight:700;white-space:nowrap">مملكة الحواديت</a><span style="color:#c9a22788">·</span><a href="https://elsayed1334.github.io/tarikh-yarwi/" style="color:#fff;text-decoration:none;font-weight:700;white-space:nowrap">التاريخ يروي</a><span style="color:#c9a22788">·</span><a href="https://elsayed1334.github.io/eqtbas/" style="color:#fff;text-decoration:none;font-weight:700;white-space:nowrap">اقتباس</a><span style="color:#c9a22788">·</span><a href="https://elsayed1334.github.io/word-connect/" style="color:#fff;text-decoration:none;font-weight:700;white-space:nowrap">تحدي الحروف</a><span style="color:#c9a22788">·</span><a href="https://elsayed1334.github.io/jawab-game/" style="color:#fff;text-decoration:none;font-weight:700;white-space:nowrap">جاوب لو تقدر</a><span style="color:#c9a22788">·</span><span style="color:#c9a227;font-weight:800;white-space:nowrap">ألواني</span></div>
 </body>
 </html>

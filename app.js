@@ -2,6 +2,15 @@
 var W=720;
 var COLORS=['#e53935','#fb8c00','#fdd835','#43a047','#00acc1','#1e88e5','#8e24aa','#f06292','#6d4c41','#ffffff','#ffb300','#7cb342','#26c6da','#3949ab','#d81b60','#000000'];
 var SIZES=[14,26,44];
+/* ---------- مستويات الصعوبة ---------- */
+var LEVELS=[['easy','سهل','خطوط كبيرة'],['mid','متوسط','الرسمة كاملة'],['hard','مفصّل','تفاصيل وإطار']];
+var level='mid';
+try{ level=localStorage.getItem('tw_level')||'mid'; }catch(e){}
+if(level!=='easy'&&level!=='hard')level='mid';
+var NS='http://www.w3.org/2000/svg';
+/* ---------- الصوت ---------- */
+var voiceOn=true;
+try{ voiceOn=localStorage.getItem('tw_voice')!=='0'; }catch(e){}
 var cat=CATS[0][0], cur=null, color=COLORS[0], tool='fill', brush=26;
 var PAGE=24, shown=0, items=null, io=null, loading={};
 var cv=document.getElementById('cv'), ctx=cv.getContext('2d',{willReadFrequently:true});
@@ -12,6 +21,69 @@ function toast(m){var t=el('toast');if(!t){t=document.createElement('div');t.id=
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function sw(){ return (cat==='detailed'||cat==='flowers')?4.4:6; }
 function svgFor(d){ return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><rect width="400" height="400" fill="#fff"/><g fill="none" stroke="#111" stroke-width="'+sw()+'" stroke-linecap="round" stroke-linejoin="round">'+d.svg+'</g></svg>'; }
+/* ---------- بناء الرسمة حسب المستوى ---------- */
+function starPath(cx,cy,r){var d='';for(var i=0;i<10;i++){var a=-Math.PI/2+i*Math.PI/5;var rr=i%2?r*0.45:r;d+=(i?'L':'M')+(cx+Math.cos(a)*rr).toFixed(1)+' '+(cy+Math.sin(a)*rr).toFixed(1)+' ';}return '<path d="'+d+'Z"/>';}
+function levelLabel(){ for(var i=0;i<LEVELS.length;i++){ if(LEVELS[i][0]===level) return LEVELS[i][1]; } return 'متوسط'; }
+function renderLevels(){
+  var box=el('levels'); if(!box) return;
+  box.innerHTML='';
+  LEVELS.forEach(function(L){
+    var b=document.createElement('button');
+    b.className='lv'+(L[0]===level?' active':'');
+    b.innerHTML='<b>'+esc(L[1])+'</b><span>'+esc(L[2])+'</span>';
+    b.onclick=function(){
+      if(level===L[0]) return;
+      if(cur&&coverage()>0.004&&!confirm('لو غيّرت المستوى هتبدأ الرسمة من الأول. تكمّل؟')) return;
+      level=L[0];
+      try{ localStorage.setItem('tw_level',level); }catch(e){}
+      renderLevels(); loadArt();
+    };
+    box.appendChild(b);
+  });
+}
+var _mh=null;
+function measureHost(){ if(!_mh){ _mh=document.createElement('div'); _mh.style.cssText='position:fixed;left:-9999px;top:0;width:400px;height:400px;visibility:hidden;pointer-events:none'; document.body.appendChild(_mh); } return _mh; }
+function artSvg(d){
+  var svg=document.createElementNS(NS,'svg');
+  svg.setAttribute('xmlns',NS); svg.setAttribute('viewBox','0 0 400 400');
+  var bg=document.createElementNS(NS,'rect');
+  bg.setAttribute('width','400'); bg.setAttribute('height','400'); bg.setAttribute('fill','#fff');
+  svg.appendChild(bg);
+  var g=document.createElementNS(NS,'g');
+  g.setAttribute('fill','none'); g.setAttribute('stroke','#111');
+  g.setAttribute('stroke-linecap','round'); g.setAttribute('stroke-linejoin','round');
+  g.setAttribute('stroke-width',String(sw()+(level==='easy'?2.4:0)));
+  g.innerHTML=d.svg;
+  svg.appendChild(g);
+  if(level==='easy'&&g.children.length>2){
+    var host=measureHost(); host.innerHTML=''; host.appendChild(svg);
+    var kids=[].slice.call(g.children), sizes=[];
+    kids.forEach(function(k){ var s=0; try{ var bb=k.getBBox(); s=Math.max(bb.width,bb.height); }catch(e){} sizes.push(s); });
+    var mx=Math.max.apply(null,sizes.concat([1])), removed=0;
+    kids.forEach(function(k,i){ if(sizes[i]<mx*0.34){ k.remove(); removed++; } });
+    if(kids.length-removed<2){ host.removeChild(svg); svg.removeChild(g); g=document.createElementNS(NS,'g');
+      g.setAttribute('fill','none'); g.setAttribute('stroke','#111'); g.setAttribute('stroke-linecap','round'); g.setAttribute('stroke-linejoin','round');
+      g.setAttribute('stroke-width',String(sw()+2.4)); g.innerHTML=d.svg; svg.appendChild(g); }
+    host.innerHTML='';
+  }
+  if(level==='hard'){
+    g.setAttribute('transform','translate(28,28) scale(0.86)');
+    var f=document.createElementNS(NS,'g');
+    f.setAttribute('fill','none'); f.setAttribute('stroke','#111');
+    f.setAttribute('stroke-linecap','round'); f.setAttribute('stroke-linejoin','round');
+    f.setAttribute('stroke-width',String(Math.round(sw()*0.7*10)/10));
+    f.innerHTML='<rect x="9" y="9" width="382" height="382" rx="20"/>'+
+      '<rect x="24" y="24" width="352" height="352" rx="14" stroke-dasharray="12 9"/>'+
+      '<circle cx="200" cy="17" r="6"/><circle cx="200" cy="383" r="6"/><circle cx="17" cy="200" r="6"/><circle cx="383" cy="200" r="6"/>'+
+      starPath(34,34,12)+starPath(366,34,12)+starPath(34,366,12)+starPath(366,366,12);
+    svg.appendChild(f);
+  }
+  return svg;
+}
+function artDataURL(d){
+  try{ var s=new XMLSerializer().serializeToString(artSvg(d)); return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s); }
+  catch(e){ return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svgFor(d)); }
+}
 
 /* ---------- تحميل الأقسام عند الطلب ---------- */
 function loadCat(id, cb){
@@ -73,13 +145,13 @@ function show(v){
   document.body.classList.toggle('drawing', v==='draw');
   window.scrollTo({top:0,behavior:'smooth'});
 }
-function openDrawing(d){ cur=d; el('dname').textContent=d.name+(d.en?' · '+d.en:''); undoStack=[]; show('draw'); loadArt(); }
+function openDrawing(d){ cur=d; if(!d._c)d._c=cat; el('dname').textContent=d.name+(d.en?' · '+d.en:''); undoStack=[]; show('draw'); loadArt(); }
 function loadArt(){
   ctx.setTransform(1,0,0,1,0,0);
   ctx.fillStyle='#fff'; ctx.fillRect(0,0,W,W);
   var img=new Image();
   img.onload=function(){ ctx.drawImage(img,0,0,W,W); undoStack=[]; pushUndo(); };
-  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svgFor(cur));
+  img.src=artDataURL(cur);
 }
 function pushUndo(){ try{ undoStack.push(ctx.getImageData(0,0,W,W)); if(undoStack.length>8) undoStack.shift(); }catch(e){} }
 function undo(){ if(undoStack.length<2) return; undoStack.pop(); ctx.putImageData(undoStack[undoStack.length-1],0,0); }
@@ -87,7 +159,7 @@ function clearAll(){
   ctx.fillStyle='#fff'; ctx.fillRect(0,0,W,W);
   var img=new Image();
   img.onload=function(){ ctx.drawImage(img,0,0,W,W); pushUndo(); };
-  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svgFor(cur));
+  img.src=artDataURL(cur);
 }
 /* ---------- أدوات التلوين ---------- */
 function hexToRgb(h){ h=h.replace('#',''); return [parseInt(h.substr(0,2),16),parseInt(h.substr(2,2),16),parseInt(h.substr(4,2),16)]; }
@@ -329,6 +401,8 @@ function saveImage(){
   el('dlBtn').download='alwani-'+(cur?cur.id:'art')+'.png';
   el('saveModal').classList.add('show');
   el('saveModal').dataset.stars=String(st);
+  addContestEntry(st);
+  if(voiceOn){ setTimeout(function(){ speak(praiseText(st)); },400); }
 }
 function refreshArtImage(){
   var out=document.createElement('canvas');
@@ -421,12 +495,115 @@ function renderBoard(){
   });
   box.innerHTML=h;
 }
+/* ---------- مسابقة الأسبوع ---------- */
+var THEME_POOL=[['ramadan',0],['farm',0],['animals',3],['flowers',2],['birds',1],['cars',0],['mosques',0],['fruits',0],['nature',2],['detailed',0],['shapes',0],['ramadan',5],['farm',8],['animals',10],['flowers',6],['birds',5]];
+function weekStart(d){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());var k=(x.getDay()+6)%7;x.setDate(x.getDate()-k);return x;}
+function weekKey(d){var w=weekStart(d);return w.getFullYear()+'-'+('0'+(w.getMonth()+1)).slice(-2)+'-'+('0'+w.getDate()).slice(-2);}
+function weekIndex(d){return Math.floor(weekStart(d).getTime()/604800000);}
+function weekEnd(d){var w=weekStart(d);w.setDate(w.getDate()+7);return w;}
+function readContest(){try{var a=JSON.parse(localStorage.getItem('tw_contest')||'[]');return Array.isArray(a)?a:[];}catch(e){return [];}}
+function saveContest(a){try{localStorage.setItem('tw_contest',JSON.stringify(a.slice(-300)));}catch(e){}}
+function addContestEntry(st){
+  if(!cur||!st) return;
+  var now=Date.now(), wk=weekKey(new Date(now)), all=readContest(), idx=-1, i;
+  for(i=all.length-1;i>=0;i--){ if(all[i].i===cur.id&&all[i].wk===wk){ idx=i; break; } }
+  var e={i:cur.id,n:cur.name,c:cur._c||cat,wk:wk,s:st,t:now,nm:(kidName()||'').slice(0,18)};
+  if(idx>=0){ if(all[idx].s>=st) return; all[idx]=e; } else all.push(e);
+  saveContest(all);
+}
+function contestRows(){
+  var wk=weekKey(new Date());
+  var all=readContest().filter(function(e){return e.wk===wk;});
+  all.sort(function(a,b){return (b.s-a.s)||(a.t-b.t);});
+  return all;
+}
+function weekStars(){var r=contestRows(),n=0;r.forEach(function(e){n+=e.s});return n;}
+function shareScore(){
+  var rows=contestRows(), me=0;
+  rows.forEach(function(r){ me+=r.s; });
+  var txt='أنا في مسابقة ألواني 🎨 جمعت '+me+' نجمة الأسبوع ده'+(rows.length?' في '+rows.length+' رسمة':'')+'! جرّب تلعب معايا: https://elsayed1334.github.io/talween/';
+  if(navigator.share){ navigator.share({title:'مسابقة ألواني',text:txt}).catch(function(){}); return; }
+  window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');
+}
+function renderContest(){
+  var box=el('contestBody'); if(!box) return;
+  var now=new Date(), end=weekEnd(now);
+  var left=Math.max(0,Math.ceil((end.getTime()-now.getTime())/86400000));
+  var rows=contestRows();
+  var t=THEME_POOL[((weekIndex(now)%THEME_POOL.length)+THEME_POOL.length)%THEME_POOL.length];
+  var h='';
+  h+='<div class="card"><div class="mtitle">مسابقة الأسبوع 🏆</div>'+
+     '<p class="mhint">كل أسبوع رسمة مميزة، واللي يجمع نجوم أكتر يطلع أول لوحة المتصدرين. الأسبوع بيبدأ من جديد كل يوم اثنين.</p>'+
+     '<div class="wrow"><span>باقي '+left+' يوم</span><span>نجومك الأسبوع ده: <b>'+weekStars()+'</b></span></div>'+
+     '<div class="theme" id="themeBox"><div class="thint">بجهّز رسمة الأسبوع…</div></div>'+
+     '<button class="btn" id="shareScore">📣 شارك نتيجتك</button></div>';
+  h+='<div class="card" style="margin-top:12px"><div class="mtitle">لوحة المتصدرين</div>';
+  if(!rows.length){
+    h+='<div class="hint-line">لسه محدش سجّل نجوم الأسبوع ده. لوّن رسمة واحفظها وهتلاقي اسمك هنا.</div>';
+  }else{
+    h+='<div class="board">';
+    rows.slice(0,10).forEach(function(r,idx){
+      var medal=idx===0?'🥇':idx===1?'🥈':idx===2?'🥉':String(idx+1);
+      h+='<div class="brow'+(idx===0?' gold':'')+'"><div class="rk">'+medal+'</div><div class="bn">'+esc(r.nm||'بطل الألوان')+'<span class="bn2">'+esc(r.n||'رسمة')+'</span></div><div class="bs">'+r.s+' ⭐</div></div>';
+    });
+    h+='</div>';
+  }
+  h+='</div>';
+  box.innerHTML=h;
+  var sb=el('shareScore'); if(sb) sb.onclick=shareScore;
+  loadCat(t[0],function(){
+    var arr=CATS_DATA[t[0]]||[], d=arr.length?arr[t[1]%arr.length]:null;
+    var tb=el('themeBox'); if(!tb) return;
+    if(!d){ tb.innerHTML='<div class="hint-line">مش قادر أحمّل رسمة الأسبوع دلوقتي.</div>'; return; }
+    d._c=t[0];
+    tb.innerHTML='<div class="thcard"><svg viewBox="0 0 400 400"><g fill="none" stroke="#111" stroke-width="'+sw()+'" stroke-linecap="round" stroke-linejoin="round">'+d.svg+'</g></svg>'+
+      '<div class="thn">رسمة الأسبوع: '+esc(d.name)+'</div></div>'+
+      '<button class="btn" id="themeGo">🎨 لوّن رسمة الأسبوع</button>';
+    var go=el('themeGo'); if(go) go.onclick=function(){ openDrawing(d); };
+  });
+}
+/* ---------- الصوت ---------- */
+function setVoice(v){ voiceOn=v; try{ localStorage.setItem('tw_voice',v?'1':'0'); }catch(e){} paintMute(); }
+function paintMute(){ var b=el('muteBtn'); if(b){ b.textContent=voiceOn?'🔊':'🔇'; b.title=voiceOn?'الصوت شغال':'الصوت مقفول'; } }
+function arVoice(){
+  if(!window.speechSynthesis||!speechSynthesis.getVoices) return null;
+  var vs=speechSynthesis.getVoices()||[];
+  for(var i=0;i<vs.length;i++){ if(/^ar/i.test(vs[i].lang||'')) return vs[i]; }
+  return null;
+}
+function speak(txt){
+  if(!txt) return false;
+  if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){ toast('جهازك مش بيدعم الصوت'); return false; }
+  try{
+    speechSynthesis.cancel();
+    var u=new SpeechSynthesisUtterance(txt);
+    var v=arVoice();
+    if(v){ u.voice=v; u.lang=v.lang; } else u.lang='ar-SA';
+    u.rate=0.95; u.pitch=1.15;
+    speechSynthesis.speak(u);
+    return true;
+  }catch(e){ return false; }
+}
+function starsWord(n){ if(n>=3)return 'تلات نجوم'; if(n===2)return 'نجمتين'; if(n===1)return 'نجمة واحدة'; return ''; }
+function praiseText(st){
+  var nm=(kidName()||'').trim();
+  var dname=cur?cur.name:'الرسمة';
+  var w=starsWord(st);
+  var s='برافو'+(nm?' يا '+nm:'')+'! لوّنت '+dname;
+  if(w) s+=' وخدت '+w; else s+='، كمّل التلوين وهتاخد نجوم';
+  return s;
+}
+function sayPraise(){
+  var st=parseInt(el('saveModal').dataset.stars||'0',10)||0;
+  if(!speak(praiseText(st))) toast('مفيش صوت عربي على الجهاز');
+}
 document.querySelectorAll('.tab').forEach(function(t){
   t.onclick=function(){
     document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('active')});
     t.classList.add('active');
     var v=t.dataset.v;
     if(v==='board')renderBoard();
+    if(v==='contest')renderContest();
     show(v);
   };
 });
@@ -437,6 +614,8 @@ el('saveBtn').onclick=saveImage;
 el('closeSave').onclick=function(){ el('saveModal').classList.remove('show'); };
 el('waBtn').onclick=shareWhatsApp;
 el('certBtn').onclick=makeCertificate;
+var _sb=el('sayBtn'); if(_sb) _sb.onclick=sayPraise;
+var _mb=el('muteBtn'); if(_mb) _mb.onclick=function(){ setVoice(!voiceOn); if(voiceOn) speak('الصوت شغال'); };
 el('kidName').oninput=function(){
   setKidName(this.value);
   if(!el('saveModal').classList.contains('show'))return;
@@ -453,7 +632,8 @@ document.querySelectorAll('.cp').forEach(function(b){
   };
 });
 
-renderCats(); renderGrid(); renderPalette(); renderSizes(); paintHeaderStars(); renderBoard();
+renderCats(); renderGrid(); renderPalette(); renderSizes(); paintHeaderStars(); renderBoard(); renderLevels(); paintMute();
+if(window.speechSynthesis&&speechSynthesis.addEventListener){ speechSynthesis.addEventListener('voiceschanged',function(){}); }
 var _pb=el('packBtn'); if(_pb) _pb.onclick=exportTeacherPack;
 var _db=el('pdfBtn'); if(_db) _db.onclick=exportCurrentPDF;
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){}); }
