@@ -8,6 +8,7 @@ var cv=document.getElementById('cv'), ctx=cv.getContext('2d',{willReadFrequently
 var undoStack=[], drawing=false, lastPt=null;
 
 function el(i){return document.getElementById(i)}
+function toast(m){var t=el('toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toast';document.body.appendChild(t)}t.textContent=m;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove('show')},2200)}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function sw(){ return (cat==='detailed'||cat==='flowers')?4.4:6; }
 function svgFor(d){ return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><rect width="400" height="400" fill="#fff"/><g fill="none" stroke="#111" stroke-width="'+sw()+'" stroke-linecap="round" stroke-linejoin="round">'+d.svg+'</g></svg>'; }
@@ -215,6 +216,92 @@ function drawFooter(o,label){
   o.fillText('elsayed1334.github.io/talween', 24, W+58);
 }
 var modalMode='art';
+
+/* ---------- تصدير PDF للطباعة (١:١) ---------- */
+function svgDataURL(d){
+  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svgFor(d));
+}
+function svgToJPEG(d,size,cb){
+  var img=new Image();
+  img.onload=function(){
+    var c=document.createElement('canvas'); c.width=size; c.height=size;
+    var x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,size,size);
+    x.drawImage(img,0,0,size,size);
+    try{ cb(c.toDataURL('image/jpeg',.9), size, size); }catch(e){ cb(null); }
+  };
+  img.onerror=function(){ cb(null) };
+  img.src=svgDataURL(d);
+}
+function canvasToJPEG(size){
+  var c=document.createElement('canvas'); c.width=size; c.height=size;
+  var x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,size,size);
+  x.drawImage(cv,0,0,size,size);
+  return c.toDataURL('image/jpeg',.92);
+}
+function downloadBytes(bytes,name,type){
+  var blob=new Blob([bytes],{type:type||'application/pdf'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob); a.download=name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href) },8000);
+  return blob.size;
+}
+function pdfFromDataURLs(items,name,cb){
+  try{
+    var pages=items.map(function(it){
+      var b=PDF.bytesFromDataURL(it.jpeg);
+      return {jpeg:b,w:it.w,h:it.h,title:it.title};
+    });
+    var bytes=PDF.build(pages);
+    var size=downloadBytes(bytes,name);
+    cb&&cb(size,pages.length);
+  }catch(e){ cb&&cb(0,0,e.message) }
+}
+function exportCurrentPDF(){
+  var name=(cur&&cur.name?cur.name:'rasm')+'.pdf';
+  var jpeg=canvasToJPEG(1400);
+  pdfFromDataURLs([{jpeg:jpeg,w:1400,h:1400,title:(cur&&cur.en)?cur.en:(cur?cur.name:'')}],'alwani-'+name,function(size,n){
+    if(size) toast('نزل ملف PDF ('+Math.round(size/1024)+' كيلو)');
+    else toast('مش قادر أعمل PDF');
+  });
+}
+function loadAllCats(cb){
+  var ids=CATS.map(function(k){return k[0]}), left=ids.length, failed=0;
+  ids.forEach(function(id){
+    loadCat(id,function(){ if(--left===0) cb(failed); });
+  });
+  /* لو قسم فشل تحميله loadCat بيوقف — بنعمل مؤقت أمان */
+  setTimeout(function(){ if(left>0){ left=0; cb(1) } },12000);
+}
+function exportTeacherPack(){
+  var btn=el('packBtn'); if(btn){ btn.disabled=true; btn.textContent='بجهّز ١٠٠ صفحة…' }
+  loadAllCats(function(){
+    var all=[];
+    CATS.forEach(function(k){
+      var arr=CATS_DATA[k[0]]||[];
+      arr.forEach(function(d){ all.push(d) });
+    });
+    if(!all.length){ toast('مفيش رسومات محمّلة'); if(btn){btn.disabled=false;btn.textContent='📚 حزمة المعلم (١٠٠ صفحة)'} return }
+    var pick=all.slice(0,100);
+    var out=[], i=0;
+    (function next(){
+      if(i>=pick.length){
+        pdfFromDataURLs(out,'alwani-teacher-pack.pdf',function(size,n){
+          if(btn){ btn.disabled=false; btn.textContent='📚 حزمة المعلم (١٠٠ صفحة)' }
+          toast(size?'حزمة '+n+' صفحة نزلت ('+Math.round(size/1024)+' كيلو)':'مش قادر أعمل الحزمة');
+        });
+        return;
+      }
+      var d=pick[i++];
+      svgToJPEG(d,900,function(jpeg,w,h){
+        if(jpeg) out.push({jpeg:jpeg,w:w,h:h,title:d.en||''});
+        if(btn) btn.textContent='بجهّز… '+out.length+'/'+pick.length;
+        setTimeout(next,10);
+      });
+    })();
+  });
+}
+
 function saveImage(){
   var out=document.createElement('canvas');
   out.width=W; out.height=W+96;
@@ -367,5 +454,7 @@ document.querySelectorAll('.cp').forEach(function(b){
 });
 
 renderCats(); renderGrid(); renderPalette(); renderSizes(); paintHeaderStars(); renderBoard();
+var _pb=el('packBtn'); if(_pb) _pb.onclick=exportTeacherPack;
+var _db=el('pdfBtn'); if(_db) _db.onclick=exportCurrentPDF;
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){}); }
 })();
