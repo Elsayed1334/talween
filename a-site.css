@@ -1,9 +1,0 @@
-/* ===== هوية A على ألواني ===== */
-:root{
-  --bg:#f7f3e9; --card:#fffdf8; --panel:#fffdf8; --line:#e3dbc9;
-  --txt:#1d2a24; --muted:#5a6a61; --gold:#a97a12;
-}
-body.v-a{ background:#f7f3e9; color:#1d2a24; font-family:"Cairo","Noto Sans Arabic","Segoe UI",system-ui,sans-serif; }
-body.v-a header.top{ background:rgba(255,253,248,.97); border-bottom:1px solid #e3dbc9; }
-body.v-a{ background:#f7f3e9 !important; color:#1d2a24 !important; }
-body.v-a .top{ background:rgba(255,253,248,.97) !important; border-bottom:1px solid #e3dbc9 !important; }
