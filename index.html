@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <link rel="stylesheet" href="https://elsayed1334.github.io/base.css?v=5">
-<link rel="stylesheet" href="https://elsayed1334.github.io/xnet.css?v=2">
+<link rel="stylesheet" href="https://elsayed1334.github.io/xnet.css?v=1">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ألواني — 558 رسمة تلوين للأطفال</title>
@@ -11,13 +11,11 @@
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css?v=11">
-<link rel="stylesheet" href="https://elsayed1334.github.io/a.css?v=9">
-<link rel="stylesheet" href="a-site.css?v=2">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-1QWMDDZC1F"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-1QWMDDZC1F");</script>
   <link rel="canonical" href="https://talween.itqan-ifrs.com/">
 </head>
-<body class="v-a">
+<body>
 <header class="top"> <div class="brand"><div class="logo">🎨</div><div><div class="brand-name">ألواني</div><div class="brand-sub">٥٥٨ رسمة — اختار ولوّن</div></div></div> <div class="hud"><div class="stat" title="مجموع النجوم"><b id="statStars">0</b><span>⭐ نجومك</span></div><div class="stat" title="عدد الرسومات اللي خلصتها"><b id="statAch">0</b><span>🏆 إنجازات</span></div></div>
 </header> <main> <section class="view active" id="view-list"> <div class="cats" id="cats"></div> <div class="grid" id="grid"></div> <button class="btn" id="packBtn" style="margin:14px auto;max-width:320px">📚 حزمة المعلم (١٠٠ صفحة)</button> </section> <section class="view" id="view-draw"> <div class="drawbar"> <button class="icobtn" id="backBtn">⬅ الرسومات</button> <div class="dname" id="dname">رسمة</div> <button class="icobtn" id="muteBtn" title="الصوت شغال">🔊</button> </div> <div class="levels" id="levels"></div> <div class="canvaswrap"><canvas id="cv" width="720" height="720"></canvas></div> <div class="palette" id="palette"></div> <div class="tools"> <button class="tool active" data-tool="fill">🖌 تلوين</button> <button class="tool" data-tool="brush">✏️ فرشاة</button> <button class="tool" data-tool="erase">🧽 ممحاة</button> </div> <div class="sizes" id="sizes"></div> <div class="acts"> <button class="btn ghost" id="undoBtn">↩️ تراجع</button> <button class="btn ghost" id="clearBtn">🗑 من الأول</button> <button class="btn" id="saveBtn">💾 حفظ الصورة</button> <button class="btn ghost" id="pdfBtn">🖨️ تحميل PDF للطباعة</button> </div> </section> <section class="view" id="view-contest"> <div id="contestBody"></div> </section> <section class="view" id="view-board"> <div class="card"> <div class="mtitle">لوحة نجومي</div> <p class="mhint">أحسن رسوماتك على الجهاز ده — محفوظة محليًا من غير نت.</p> <div class="board" id="boardList"></div> </div> </section> <section class="view" id="view-support"> <div class="card"> <p class="sup-p">التطبيق <b>مجاني</b> بالكامل، بلا اشتراكات.</p> <div class="sup-ways"><div>١) شارك التطبيق مع أصحابك</div><div>٢) للقادرين: دعم تطوعي على الحساب التالي</div></div> <div class="bank"> <div class="row"><div><div class="lbl">اسم المستفيد</div><div class="val">السيد ابراهيم السيد اسماعيل</div></div></div> <div class="row"><div><div class="lbl">البنك</div><div class="val">مصرف الراجحي</div></div></div> <div class="row"><div><div class="lbl">رقم الحساب</div><div class="val" dir="ltr">077010010006080450838</div></div><button class="cp" data-v="077010010006080450838">نسخ</button></div> <div class="row"><div><div class="lbl">الآيبان (IBAN)</div><div class="val" dir="ltr">SA62 8000 0856 6080 1045 0838</div></div><button class="cp" data-v="SA62 8000 0856 6080 1045 0838">نسخ</button></div> </div> <button class="btn share" id="shareBtn">مشاركة التطبيق</button> </div> </section>
 </main> <div class="modal" id="saveModal"><div class="mbox"> <div class="mtitle">برافو! صورتك جاهزة 🎉</div> <div class="stars" id="starRow"></div> <img id="savedImg" alt="الرسمة الملوّنة"> <div class="nmrow"><label class="lbl" for="kidName">اسمك إيه؟</label><input id="kidName" class="inp" maxlength="18" placeholder="اكتب اسمك هنا"></div> <p class="mhint">اضغط مطولًا على الصورة واحفظها في صور جهازك.</p> <a class="btn" id="dlBtn" download="alwani.png">تحميل الصورة</a> <button class="btn ghost" id="waBtn">ابعت على واتساب</button> <button class="btn ghost" id="sayBtn">🔊 اسمع</button> <button class="btn ghost" id="certBtn">شهادة باسمي</button> <button class="btn ghost" id="closeSave">تمام</button>
