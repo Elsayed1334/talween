@@ -195,3 +195,12 @@ body{background:
 #nameModal .mbox{text-align:center}
 .lbname{font-size:13px;font-weight:800;color:#5b7ea6;margin-top:12px;text-align:center}
 .lnk{background:none;border:0;color:#ff6f3c;font:inherit;font-weight:900;cursor:pointer;text-decoration:underline;padding:0 4px}
+
+/* ================= THEME v2 — سلامة العرض واللمس (طبقة آمنة) ================= */
+html{overflow-x:clip}
+body{overflow-x:clip;max-width:100%}
+img,video,iframe{max-width:100%}
+:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+@media (max-width:640px){
+  button,[role="button"],.btn,.chip,.tab,.more{min-height:44px}
+}
