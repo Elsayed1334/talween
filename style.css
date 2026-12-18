@@ -254,3 +254,9 @@ html body .adsx img,html body .adsx-slot img{
   display:block!important;margin:0 auto!important;border:0!important;border-radius:14px!important;
 }
 html body .adsx>*,html body .adsx-slot>*{max-width:340px!important;margin-left:auto!important;margin-right:auto!important}
+
+/* ===== إعلان واحد فقط آخر الصفحة: إخفاء سلوت before-main لما يكون في إعلان في end-of-main ===== */
+body:has([data-adsx-slot="end-of-main"] .adsx-slot > *) > .adsx-top,
+body:has([data-adsx-slot="end-of-main"] .adsx-slot > *) > .adsx[data-adsx-slot="before-main"]{
+  display:none!important;
+}
