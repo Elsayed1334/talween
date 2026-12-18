@@ -219,3 +219,7 @@ img,video,iframe{max-width:100%}
   .adsx,.adsx-slot,[data-adsx-slot],[class*="ad-slot"],[class*="adslot"]{max-height:90px!important;height:90px!important}
   .adsx iframe,.adsx-slot iframe{height:90px!important;max-height:90px!important}
 }
+
+/* ===== الإعلان آخر الصفحة بدل أول شاشة (بدون لمس كود الشبكة) ===== */
+body{display:flex;flex-direction:column;min-height:100vh}
+body > .adsx, body > [data-adsx-slot], body > .adsx-top{order:9}
