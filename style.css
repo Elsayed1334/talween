@@ -260,3 +260,9 @@ body:has([data-adsx-slot="end-of-main"] .adsx-slot > *) > .adsx-top,
 body:has([data-adsx-slot="end-of-main"] .adsx-slot > *) > .adsx[data-adsx-slot="before-main"]{
   display:none!important;
 }
+
+/* ===== إعلان واحد فقط: إخفاء سلوت before-main على أي صفحة فيها سلوت end-of-main ===== */
+body:has([data-adsx-slot="end-of-main"]) > .adsx-top,
+body:has([data-adsx-slot="end-of-main"]) > .adsx[data-adsx-slot="before-main"]{
+  display:none!important;
+}
