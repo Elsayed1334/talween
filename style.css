@@ -241,3 +241,16 @@ body > .adsx, body > [data-adsx-slot], body > .adsx-top{order:9}
   border:0!important;border-radius:14px!important;
 }
 .adsx>*,.adsx-slot>*{max-width:340px!important;margin-left:auto!important;margin-right:auto!important}
+
+/* ===== إعلانات (نهائي): مقاس طبيعي متمركز، أولوية قصوى ===== */
+html body .adsx,html body .adsx-slot,html body [data-adsx-slot],html body [class*="ad-slot"],html body [class*="adslot"]{
+  width:100%!important;max-width:340px!important;height:auto!important;max-height:280px!important;min-height:0!important;
+  margin:16px auto!important;padding:0!important;overflow:hidden!important;display:block!important;
+  border-radius:14px!important;box-shadow:0 6px 18px rgba(15,42,29,.10)!important;background:transparent!important;
+}
+html body .adsx iframe,html body .adsx-slot iframe,html body [class*="ad-slot"] iframe,html body [class*="adslot"] iframe,
+html body .adsx img,html body .adsx-slot img{
+  width:100%!important;max-width:340px!important;height:250px!important;max-height:280px!important;min-height:0!important;
+  display:block!important;margin:0 auto!important;border:0!important;border-radius:14px!important;
+}
+html body .adsx>*,html body .adsx-slot>*{max-width:340px!important;margin-left:auto!important;margin-right:auto!important}
