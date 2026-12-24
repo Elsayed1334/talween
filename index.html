@@ -26,6 +26,36 @@
 <script src="app.js?v=19"></script>
 <div id="netFoot" dir="rtl" style="display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;padding:9px 10px;margin:18px 10px 76px;background:#101c31;color:#e8d9a0;border-radius:12px;font-size:13px;line-height:1.7;text-align:center"><a href="https://hikayat.itqan-ifrs.com/" style="color:#c9a227;text-decoration:none;font-weight:800;white-space:nowrap">شبكة الحكايات</a><span style="color:#c9a22788">·</span><a href="https://elsayed1334.github.io/riwaq/" style="color:#fff;text-decoration:none;font-weight:700;white-space:nowrap">رواق</a><span style="color:#c9a22788">·</span><a href="https://hawadit.itqan-ifrs.com/" style="color:#fff;text-decoration:none;font-weight:700;white-space:nowrap">مملكة الحواديت</a><span style="color:#c9a22788">·</span><a href="https://tarikh.itqan-ifrs.com/" style="color:#fff;text-decoration:none;font-weight:700;white-space:nowrap">التاريخ يروي</a><span style="color:#c9a22788">·</span><a href="https://elsayed1334.github.io/eqtbas/" style="color:#fff;text-decoration:none;font-weight:700;white-space:nowrap">اقتباس</a><span style="color:#c9a22788">·</span><a href="https://kalima.itqan-ifrs.com/" style="color:#fff;text-decoration:none;font-weight:700;white-space:nowrap">تحدي الحروف</a><span style="color:#c9a22788">·</span><a href="https://jawab.itqan-ifrs.com/" style="color:#fff;text-decoration:none;font-weight:700;white-space:nowrap">جاوب لو تقدر</a><span style="color:#c9a22788">·</span><span style="color:#c9a227;font-weight:800;white-space:nowrap">ألواني</span></div>
 <script src="https://elsayed1334.github.io/ads/ads.js?v=1" defer></script>
+<!--app-download-->
+<section id="appDl" style="max-width:720px;margin:26px auto 18px;padding:16px 16px 18px;border:1px solid rgba(128,128,128,.35);border-radius:16px;text-align:center;font-family:inherit;direction:rtl">
+<div style="font-weight:800;font-size:16px;margin:0 0 6px">تحميل التطبيق على الأندرويد</div>
+<div id="appDlVer" style="font-size:13px;line-height:1.7;opacity:.85;margin:0 0 12px">بيتحقق من آخر إصدار…</div>
+<a id="appDlBtn" href="https://github.com/Elsayed1334/talween/releases/latest" rel="noopener" style="display:inline-block;padding:12px 26px;border-radius:999px;background:linear-gradient(180deg,#efd9a0,#c9a227);color:#0a3527;font-weight:800;text-decoration:none;font-size:15px">تحميل ملف APK</a>
+<div style="font-size:12px;opacity:.7;margin-top:9px">ملف APK مباشر — بيشتغل من غير متجر (لازم تسمح بالتثبيت من خارج المتجر).</div>
+</section>
+<script>
+(function(){
+var R="talween";
+var el=document.getElementById("appDlVer"),btn=document.getElementById("appDlBtn");
+if(!el||!btn)return;
+function vn(s){var m=String(s).match(/(\d+)\.(\d+)\.(\d+)/);return m?[+m[1],+m[2],+m[3]]:null;}
+function cmp(a,b){for(var i=0;i<3;i++){if(a[i]!==b[i])return a[i]-b[i];}return 0;}
+var best=null;
+function put(name,url,v){if(!best||cmp(v,best.v)>0)best={name:name,url:url,v:v};}
+function paint(){
+  if(!best){el.textContent="التحميل بيتم من صفحة الإصدارات على GitHub.";return;}
+  el.innerHTML="الإصدار <b>"+best.v.join(".")+"</b> — آخر نسخة متاحة";
+  btn.href=best.url;
+}
+fetch("https://api.github.com/repos/Elsayed1334/"+R+"/releases/latest",{cache:"no-store"})
+ .then(function(r){return r.ok?r.json():null})
+ .then(function(j){ if(j&&j.assets) j.assets.forEach(function(a){ if(/\.apk$/i.test(a.name)){var v=vn(a.name); if(v) put(a.name,a.browser_download_url,v);} }); })
+ .catch(function(){})
+ .then(function(){ return fetch("https://api.github.com/repos/Elsayed1334/"+R+"/contents/download",{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).catch(function(){return null}); })
+ .then(function(d){ if(Array.isArray(d)) d.forEach(function(f){ if(/\.apk$/i.test(f.name)){var v=vn(f.name); if(v) put(f.name,f.download_url,v);} }); paint(); })
+ .catch(paint);
+})();
+</script>
 <!--itqan-net-footer--><nav class="itqan-net" aria-label="مواقع شبكة إتقان" style="margin:28px 0 0;padding:16px 12px;border-top:1px solid rgba(128,128,128,.35);display:flex;flex-wrap:wrap;gap:10px 22px;justify-content:center;align-items:center;font-size:13px;line-height:1.9;text-align:center"><b style="font-weight:700">شبكة إتقان:</b> <a href="https://abjadiyat.itqan-ifrs.com/" style="color:inherit;text-decoration:none;border-bottom:1px dotted rgba(128,128,128,.6)">أبجديات — حروف وأرقام</a> <a href="https://hawadit.itqan-ifrs.com/" style="color:inherit;text-decoration:none;border-bottom:1px dotted rgba(128,128,128,.6)">حواديت</a> <a href="https://anbiya.itqan-ifrs.com/" style="color:inherit;text-decoration:none;border-bottom:1px dotted rgba(128,128,128,.6)">قصص الأنبياء للأطفال</a> <a href="https://hikayat.itqan-ifrs.com/" style="color:inherit;text-decoration:none;border-bottom:1px dotted rgba(128,128,128,.6)">حكايات</a> <a href="https://kalima.itqan-ifrs.com/" style="color:inherit;text-decoration:none;border-bottom:1px dotted rgba(128,128,128,.6)">كلمة — توصيل الكلمات</a> <a href="https://network.itqan-ifrs.com/" style="color:inherit;text-decoration:none;border-bottom:1px dotted rgba(128,128,128,.6)">كل مواقع الشبكة</a></nav>
 </body>
 </html>
