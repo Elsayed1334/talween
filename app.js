@@ -455,7 +455,7 @@ function makeCertificate(){
 function shareWhatsApp(){
   var img=el('savedImg');
   var nm=(el('kidName').value||'').trim(); if(nm)setKidName(nm);
-  var text='شوف رسمتي في تطبيق ألواني 🎨 https://elsayed1334.github.io/talween/';
+  var text='شوف رسمتي في تطبيق ألواني 🎨 https://talween.itqan-ifrs.com/';
   function fallback(){
     el('dlBtn').click();
     window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank');
@@ -619,7 +619,7 @@ function weekStars(){var r=contestRows(),n=0;r.forEach(function(e){n+=e.s});retu
 function shareScore(){
   var rows=contestRows(), me=0;
   rows.forEach(function(r){ me+=r.s; });
-  var txt='أنا في مسابقة ألواني 🎨 جمعت '+me+' نجمة الأسبوع ده'+(rows.length?' في '+rows.length+' رسمة':'')+'! جرّب تلعب معايا: https://elsayed1334.github.io/talween/';
+  var txt='أنا في مسابقة ألواني 🎨 جمعت '+me+' نجمة الأسبوع ده'+(rows.length?' في '+rows.length+' رسمة':'')+'! جرّب تلعب معايا: https://talween.itqan-ifrs.com/';
   if(navigator.share){ navigator.share({title:'مسابقة ألواني',text:txt}).catch(function(){}); return; }
   window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');
 }
